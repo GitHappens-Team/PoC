@@ -15,7 +15,9 @@ export const env = {
       "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
       process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
     ),
+  /** Demo store queried by the dashboard. */
   SHOPIFY_SHOP_DOMAIN: () => required("SHOPIFY_SHOP_DOMAIN"),
+  SHOPIFY_APP_URL: () => required("SHOPIFY_APP_URL"),
   SHOPIFY_CLIENT_ID: () => required("SHOPIFY_CLIENT_ID"),
   SHOPIFY_CLIENT_SECRET: () => required("SHOPIFY_CLIENT_SECRET"),
 };
