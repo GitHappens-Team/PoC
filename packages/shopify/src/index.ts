@@ -1,10 +1,11 @@
-import "@shopify/shopify-api/adapters/node";
+import "@shopify/shopify-api/adapters/web-api";
 import {
   shopifyApi,
   ApiVersion,
   LogSeverity,
   type Session,
 } from "@shopify/shopify-api";
+import { ShopifyClient } from "./shopify-client";
 
 const TOKEN_REFRESH_BUFFER_MS = 5 * 60 * 1000; // 5 min
 
@@ -38,13 +39,6 @@ export interface ShopifyClientConfig {
   clientId: string;
   clientSecret: string;
   scopes?: string[];
-}
-
-export interface ShopifyClient {
-  query<T = unknown>(
-    graphqlQuery: string,
-    variables?: Record<string, unknown>,
-  ): Promise<T>;
 }
 
 export function createShopifyClient(
@@ -130,5 +124,9 @@ export function createShopifyClient(
     }
   }
 
-  return { query };
+  function getShopifyClient() {
+    return shopify;
+  }
+
+  return { query, getShopifyClient };
 }
