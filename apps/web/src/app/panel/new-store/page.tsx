@@ -1,4 +1,3 @@
-import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -6,9 +5,12 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { IconPlus } from "@tabler/icons-react";
+import { requireSession } from "@/lib/session";
+import { NewStoreForm } from "./form";
 
 export default async function NewStore() {
+  await requireSession("/panel/new-store");
+
   return (
     <div className="flex min-h-screen w-full flex-col items-center justify-center p-4">
       <Card size="default" className="w-full max-w-md">
@@ -17,9 +19,7 @@ export default async function NewStore() {
           <CardDescription>Connetti un nuovo store a Sonar</CardDescription>
         </CardHeader>
         <CardContent>
-          <Button className="w-full" size="lg">
-            <IconPlus /> Connetti
-          </Button>
+          <NewStoreForm />
         </CardContent>
       </Card>
     </div>
