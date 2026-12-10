@@ -1,3 +1,5 @@
 // Schema tables live here. Migrations are generated into ../../migrations
 // and are the source of truth shared with the future Rust services.
-export {};
+export * from "./organization";
+export * from "./user";
+export * from "./store";

@@ -26,7 +26,7 @@ export interface ShopifyAppConfig {
   clientSecret: string;
   /** Public URL of this app, e.g. https://sonar.example.com: OAuth redirects come back here. */
   appUrl: string;
-  scopes?: string[];
+  scopes: string[];
 }
 
 export function createShopifyApp(config: ShopifyAppConfig): ShopifyApp {
@@ -40,7 +40,7 @@ export function createShopifyApp(config: ShopifyAppConfig): ShopifyApp {
   return shopifyApi({
     apiKey: clientId,
     apiSecretKey: clientSecret,
-    scopes: config.scopes ?? ["read_products"],
+    scopes: config.scopes,
     hostName: appUrl.host,
     hostScheme: appUrl.protocol === "http:" ? "http" : "https",
     apiVersion: ApiVersion.October26,
@@ -108,7 +108,8 @@ export function createShopifyClient(
   shopDomain: string,
 ): ShopifyClient {
   const normalized = normalizeShopDomain(shopDomain);
-  if (!normalized) throw new Error(`Invalid Shopify shop domain: ${shopDomain}`);
+  if (!normalized)
+    throw new Error(`Invalid Shopify shop domain: ${shopDomain}`);
   const shop = normalized;
 
   const cache = tokenEntry(app, shop);

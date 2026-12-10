@@ -18,6 +18,7 @@ export function getShopifyApp(): ShopifyApp {
     clientId: env.SHOPIFY_CLIENT_ID(),
     clientSecret: env.SHOPIFY_CLIENT_SECRET(),
     appUrl: env.SHOPIFY_APP_URL(),
+    scopes: env.SHOPIFY_APP_SCOPES(),
   });
   return app;
 }

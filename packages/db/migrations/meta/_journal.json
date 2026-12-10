@@ -8,6 +8,41 @@
       "when": 1794494557556,
       "tag": "0000_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796931070313,
+      "tag": "0001_users_and_organizations",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796931073172,
+      "tag": "0002_sync_users_from_auth",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796932876810,
+      "tag": "0003_memberships_and_stores",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796932882023,
+      "tag": "0004_org_role_helper",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796932913226,
+      "tag": "0005_rls_policies",
+      "breakpoints": true
     }
   ]
 }

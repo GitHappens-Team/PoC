@@ -6,6 +6,29 @@ function required(name: string, v?: string): string {
   return value;
 }
 
+export type FromString<T> = (value: string) => T;
+
+function requiredParseArray<T>(
+  name: string,
+  parse: FromString<T>,
+  defaultValue?: T[],
+): T[] {
+  const raw = process.env[name]; // or your source lookup (e.g., query params, config)
+
+  if (raw === undefined || raw.trim() === "") {
+    if (defaultValue !== undefined) {
+      return defaultValue;
+    }
+    throw new Error(`Missing required array parameter: ${name}`);
+  }
+
+  return raw
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean)
+    .map(parse);
+}
+
 export const env = {
   DATABASE_URL: () => required("DATABASE_URL"),
   NEXT_PUBLIC_SUPABASE_URL: () =>
@@ -20,4 +43,5 @@ export const env = {
   SHOPIFY_APP_URL: () => required("SHOPIFY_APP_URL"),
   SHOPIFY_CLIENT_ID: () => required("SHOPIFY_CLIENT_ID"),
   SHOPIFY_CLIENT_SECRET: () => required("SHOPIFY_CLIENT_SECRET"),
+  SHOPIFY_APP_SCOPES: () => requiredParseArray("SHOPIFY_APP_SCOPES", (s) => s),
 };
