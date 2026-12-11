@@ -15,6 +15,7 @@
     "logos": "pnpm --filter web logos",
     "db:generate": "pnpm --filter @repo/db generate",
     "db:migrate": "pnpm --filter @repo/db migrate",
+    "db:seed": "pnpm --filter @repo/db seed",
     "db:studio": "pnpm --filter @repo/db studio",
     "supabase:start": "supabase start",
     "supabase:stop": "supabase stop",

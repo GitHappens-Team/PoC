@@ -1,6 +1,6 @@
-"use client"
+"use client";
 
-import * as React from "react"
+import { useRouter } from "next/navigation";
 
 import {
   DropdownMenu,
@@ -8,32 +8,34 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
-  DropdownMenuShortcut,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+} from "@/components/ui/dropdown-menu";
 import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
   useSidebar,
-} from "@/components/ui/sidebar"
-import { IconSelector, IconPlus } from "@tabler/icons-react"
+} from "@/components/ui/sidebar";
+import { IconBuildingStore, IconPlus, IconSelector } from "@tabler/icons-react";
 
-export function TeamSwitcher({
-  teams,
+export type SwitcherStore = {
+  storeId: string;
+  storeFqdn: string;
+  role: string;
+};
+
+export function StoreSwitcher({
+  stores,
+  currentStoreId,
 }: {
-  teams: {
-    name: string
-    logo: React.ReactNode
-    plan: string
-  }[]
+  stores: SwitcherStore[];
+  currentStoreId: string;
 }) {
-  const { isMobile } = useSidebar()
-  const [activeTeam, setActiveTeam] = React.useState(teams[0])
+  const { isMobile } = useSidebar();
+  const router = useRouter();
+  const current = stores.find((s) => s.storeId === currentStoreId);
 
-  if (!activeTeam) {
-    return null
-  }
+  if (!current) return null;
 
   return (
     <SidebarMenu>
@@ -45,47 +47,54 @@ export function TeamSwitcher({
               className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
             >
               <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-                {activeTeam.logo}
+                <IconBuildingStore className="size-4" />
               </div>
               <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-medium">{activeTeam.name}</span>
-                <span className="truncate text-xs">{activeTeam.plan}</span>
+                <span className="truncate font-medium">{current.storeFqdn}</span>
+                <span className="truncate text-xs">{current.role}</span>
               </div>
               <IconSelector className="ml-auto" />
             </SidebarMenuButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent
-            className="w-fit"
+            className="w-fit min-w-56"
             align="start"
             side={isMobile ? "bottom" : "right"}
             sideOffset={4}
           >
             <DropdownMenuLabel className="text-xs text-muted-foreground">
-              Teams
+              Store
             </DropdownMenuLabel>
-            {teams.map((team, index) => (
+            {stores.map((s) => (
               <DropdownMenuItem
-                key={team.name}
-                onClick={() => setActiveTeam(team)}
+                key={s.storeId}
+                onClick={() => router.push(`/panel/store/${s.storeId}`)}
                 className="gap-2 p-2"
               >
                 <div className="flex size-6 items-center justify-center rounded-md border">
-                  {team.logo}
+                  <IconBuildingStore className="size-4" />
                 </div>
-                {team.name}
-                <DropdownMenuShortcut>⌘{index + 1}</DropdownMenuShortcut>
+                {s.storeFqdn}
+                <span className="ml-auto text-xs text-muted-foreground">
+                  {s.role}
+                </span>
               </DropdownMenuItem>
             ))}
             <DropdownMenuSeparator />
-            <DropdownMenuItem className="gap-2 p-2">
+            <DropdownMenuItem
+              className="gap-2 p-2"
+              onClick={() => router.push("/panel/store/new")}
+            >
               <div className="flex size-6 items-center justify-center rounded-md border bg-transparent">
                 <IconPlus className="size-4" />
               </div>
-              <div className="font-medium text-muted-foreground">Add team</div>
+              <div className="font-medium text-muted-foreground">
+                Connetti store
+              </div>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </SidebarMenuItem>
     </SidebarMenu>
-  )
+  );
 }

@@ -5,11 +5,15 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { db } from "@/lib/db";
 import { requireSonarSession } from "@/lib/session";
+import { listUserOrganizations } from "@repo/organization";
+import { decorateUser } from "@repo/user/model";
 import { NewStoreForm } from "./form";
 
 export default async function NewStore() {
-  await requireSonarSession("/panel/new-store");
+  const session = await requireSonarSession("/panel/store/new");
+  const orgs = await listUserOrganizations(db, decorateUser(session));
 
   return (
     <div className="flex min-h-screen w-full flex-col items-center justify-center p-4">
@@ -19,7 +23,7 @@ export default async function NewStore() {
           <CardDescription>Connetti un nuovo store a Sonar</CardDescription>
         </CardHeader>
         <CardContent>
-          <NewStoreForm />
+          <NewStoreForm orgs={orgs} />
         </CardContent>
       </Card>
     </div>

@@ -15,6 +15,7 @@
     "@repo/brand": "workspace:*",
     "@repo/db": "workspace:*",
     "@repo/organization": "workspace:*",
+    "@repo/store": "workspace:*",
     "@repo/shopify": "workspace:*",
     "@repo/user": "workspace:*",
     "@tabler/icons-react": "^3.51.0",

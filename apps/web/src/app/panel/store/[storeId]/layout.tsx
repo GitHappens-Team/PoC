@@ -1,4 +1,8 @@
+import { notFound } from "next/navigation";
+import { db } from "@/lib/db";
 import { requireSonarSession } from "@/lib/session";
+import { listUserStores } from "@repo/store";
+import { decorateUser } from "@repo/user/model";
 
 // * shadcn sidebar
 import { AppSidebar } from "@/components/app-sidebar";
@@ -17,12 +21,19 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 
-export default async function PanelLayout({ children }: LayoutProps<"/panel">) {
-  const user = await requireSonarSession("/panel");
+export default async function PanelLayout({
+  params,
+  children,
+}: LayoutProps<"/panel/store/[storeId]">) {
+  const { storeId } = await params;
+  const session = await requireSonarSession(`/panel/store/${storeId}`);
+
+  const stores = await listUserStores(db, decorateUser(session));
+  if (!stores.some((s) => s.storeId === storeId)) notFound();
 
   return (
     <SidebarProvider>
-      <AppSidebar />
+      <AppSidebar stores={stores} currentStoreId={storeId} />
       <SidebarInset>
         <header className="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
           <div className="flex items-center gap-2 px-4">

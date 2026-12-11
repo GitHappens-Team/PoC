@@ -5,9 +5,17 @@ import { IconPlus } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import type { UserOrganization } from "@repo/organization";
 import { beginConnectStoreFlow, type ConnectStoreState } from "./actions";
 
-export function NewStoreForm() {
+export function NewStoreForm({ orgs }: { orgs: UserOrganization[] }) {
   const [state, action, pending] = useActionState<ConnectStoreState, FormData>(
     beginConnectStoreFlow,
     {},
@@ -15,6 +23,29 @@ export function NewStoreForm() {
 
   return (
     <form action={action} className="flex flex-col gap-4">
+      <Field
+        id="org"
+        label="Organizzazione"
+        hint="Gli store sono gestiti dall'organizzazione che scegli"
+        error={state.orgError}
+      >
+        <Select
+          name="org"
+          defaultValue={state.org ?? orgs[0]?.organizationId}
+          required
+        >
+          <SelectTrigger id="org" className="w-full">
+            <SelectValue placeholder="Seleziona un'organizzazione" />
+          </SelectTrigger>
+          <SelectContent>
+            {orgs.map((o) => (
+              <SelectItem key={o.organizationId} value={o.organizationId}>
+                {o.name} ({o.role})
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </Field>
       <Field
         id="shop"
         label="Dominio dello store"
@@ -34,7 +65,7 @@ export function NewStoreForm() {
           aria-describedby={state.error ? "shop-error" : undefined}
         />
       </Field>
-      <Button type="submit" className="w-full" size="lg" disabled={pending}>
+      <Button type="submit" className="w-full" size="lg" disabled={pending || orgs.length === 0}>
         <IconPlus /> Connetti
       </Button>
     </form>
