@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { LogoMark } from "@/components/logos";
-import { getSession } from "@/lib/session";
+import { getSonarUser } from "@/lib/session";
 import { SignOutButton } from "./sign-out-button";
 import { brand } from "@repo/brand";
 
@@ -11,7 +11,7 @@ import { brand } from "@repo/brand";
  * repeat it via `requireSession`, since layouts don't re-render on navigation.
  */
 export default async function AppLayout({ children }: LayoutProps<"/">) {
-  const session = await getSession();
+  const session = await getSonarUser();
   if (!session) redirect("/sign-in");
 
   return (

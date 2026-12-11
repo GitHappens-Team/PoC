@@ -5,11 +5,11 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { requireSession } from "@/lib/session";
+import { requireSonarSession } from "@/lib/session";
 import { NewStoreForm } from "./form";
 
 export default async function NewStore() {
-  await requireSession("/panel/new-store");
+  await requireSonarSession("/panel/new-store");
 
   return (
     <div className="flex min-h-screen w-full flex-col items-center justify-center p-4">

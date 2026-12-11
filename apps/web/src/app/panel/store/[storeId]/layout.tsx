@@ -1,4 +1,4 @@
-import { requireSession } from "@/lib/session";
+import { requireSonarSession } from "@/lib/session";
 
 // * shadcn sidebar
 import { AppSidebar } from "@/components/app-sidebar";
@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/sidebar";
 
 export default async function PanelLayout({ children }: LayoutProps<"/panel">) {
-  const user = await requireSession("/panel");
+  const user = await requireSonarSession("/panel");
 
   return (
     <SidebarProvider>

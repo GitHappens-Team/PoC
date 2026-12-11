@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { IconRocket } from "@tabler/icons-react";
-import { requireSession } from "@/lib/session";
+import { requireSonarSession } from "@/lib/session";
 import { env } from "@/lib/env";
 import { getShopifyClient } from "@/lib/shopify";
 
@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 export default async function DashboardPage() {
-  const user = await requireSession("/dashboard");
+  const user = await requireSonarSession("/dashboard");
   const shopify = getShopifyClient(env.SHOPIFY_SHOP_DOMAIN());
 
   const fullName: unknown = user.user_metadata?.full_name;

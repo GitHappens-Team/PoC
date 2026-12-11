@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { getSession } from "@/lib/session";
+import { getSonarUser } from "@/lib/session";
 import { safeRedirect } from "@/lib/redirect";
 import { AuthHeader } from "../auth-header";
 import { SignInForm } from "./form";
@@ -16,7 +16,7 @@ export default async function SignInPage({
 }: PageProps<"/sign-in">) {
   const sp = await searchParams;
   const redirectTo = safeRedirect(sp.redirectTo);
-  if (await getSession()) redirect(redirectTo);
+  if (await getSonarUser()) redirect(redirectTo);
 
   return (
     <>

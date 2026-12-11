@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { normalizeShopDomain } from "@repo/shopify";
-import { requireSession } from "@/lib/session";
+import { requireSonarSession } from "@/lib/session";
 
 export type ConnectStoreState = { shop?: string; error?: string };
 
@@ -10,7 +10,7 @@ export async function beginConnectStoreFlow(
   _prev: ConnectStoreState,
   formData: FormData,
 ): Promise<ConnectStoreState> {
-  await requireSession("/panel/new-store");
+  await requireSonarSession("/panel/new-store");
 
   const input = formData.get("shop")?.toString() ?? "";
   const shop = normalizeShopDomain(input);
