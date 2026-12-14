@@ -27,14 +27,20 @@ export function getShopifyApp(): ShopifyApp {
   return app;
 }
 
-/** A fresh client for `shopDomain`; tokens are cached per shop, so this is cheap. */
-export function getShopifyClient(shopDomain: string): ShopifyClient {
-  return createShopifyClient(getShopifyApp(), shopDomain);
-}
-
 /** The stored token of a connected store, refreshed with Shopify when it's about to expire. */
 export function getStoreAccessToken(storeId: string) {
   return readStoreAccessToken(db, getCipher(), storeId, (config) =>
     refreshOfflineToken(getShopifyApp(), config),
   );
+}
+
+/** A client for a connected store, authenticated with its stored token. Cheap to create. */
+export function getShopifyClient(store: {
+  storeId: string;
+  storeFqdn: string;
+}): ShopifyClient {
+  return createShopifyClient(getShopifyApp(), {
+    shop: store.storeFqdn,
+    accessToken: async () => (await getStoreAccessToken(store.storeId)).reveal(),
+  });
 }

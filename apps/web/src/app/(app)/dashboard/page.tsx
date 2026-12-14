@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { IconRocket } from "@tabler/icons-react";
 import { requireSonarSession } from "@/lib/session";
-import { env } from "@/lib/env";
-import { getShopifyClient } from "@/lib/shopify";
 
 export const metadata: Metadata = {
   title: "Dashboard",
@@ -10,7 +8,6 @@ export const metadata: Metadata = {
 
 export default async function DashboardPage() {
   const user = await requireSonarSession("/dashboard");
-  const shopify = getShopifyClient(env.SHOPIFY_SHOP_DOMAIN());
 
   const fullName: unknown = user.user_metadata?.full_name;
   const name = typeof fullName === "string" && fullName ? fullName : user.email;
@@ -31,30 +28,6 @@ export default async function DashboardPage() {
             apps/web/src/app/(app)/dashboard/page.tsx
           </code>{" "}
           to build your product.
-        </p>
-        <p className="text-body text-ink-muted">
-          Connected to shop:{" "}
-          {
-            (
-              await shopify.query<{
-                shop: {
-                  name: string;
-                  myshopifyDomain: string;
-                  plan: { displayName: string };
-                };
-              }>(
-                `#graphql
-  {
-  shop {
-    name
-    myshopifyDomain
-    plan { displayName }
-  }
-}`,
-                {},
-              )
-            ).shop.name
-          }
         </p>
       </section>
     </>
