@@ -25,8 +25,8 @@ export function NewStoreForm({ orgs }: { orgs: UserOrganization[] }) {
     <form action={action} className="flex flex-col gap-4">
       <Field
         id="org"
-        label="Organizzazione"
-        hint="Gli store sono gestiti dall'organizzazione che scegli"
+        label="Organization"
+        hint="The organization you pick manages the store"
         error={state.orgError}
       >
         <Select
@@ -35,7 +35,7 @@ export function NewStoreForm({ orgs }: { orgs: UserOrganization[] }) {
           required
         >
           <SelectTrigger id="org" className="w-full">
-            <SelectValue placeholder="Seleziona un'organizzazione" />
+            <SelectValue placeholder="Pick an organization" />
           </SelectTrigger>
           <SelectContent>
             {orgs.map((o) => (
@@ -48,14 +48,14 @@ export function NewStoreForm({ orgs }: { orgs: UserOrganization[] }) {
       </Field>
       <Field
         id="shop"
-        label="Dominio dello store"
-        hint="Il dominio .myshopify.com, lo trovi in Impostazioni › Domini"
+        label="Store domain"
+        hint="Its .myshopify.com domain, found in Settings › Domains"
         error={state.error}
       >
         <Input
           id="shop"
           name="shop"
-          placeholder="mio-store.myshopify.com"
+          placeholder="my-store.myshopify.com"
           defaultValue={state.shop}
           autoComplete="off"
           autoCapitalize="none"
@@ -66,7 +66,7 @@ export function NewStoreForm({ orgs }: { orgs: UserOrganization[] }) {
         />
       </Field>
       <Button type="submit" className="w-full" size="lg" disabled={pending || orgs.length === 0}>
-        <IconPlus /> Connetti
+        <IconPlus /> Connect
       </Button>
     </form>
   );

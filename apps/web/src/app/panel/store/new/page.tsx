@@ -38,8 +38,8 @@ export default async function NewStore({
     <div className="flex min-h-screen w-full flex-col items-center justify-center p-4">
       <Card size="default" className="w-full max-w-md">
         <CardHeader>
-          <CardTitle className="text-3xl font-bold">Nuovo Store</CardTitle>
-          <CardDescription>Connetti un nuovo store a Sonar</CardDescription>
+          <CardTitle className="text-3xl font-bold">New store</CardTitle>
+          <CardDescription>Connect a Shopify store to Sonar</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           {errorMessage && <Alert>{errorMessage}</Alert>}

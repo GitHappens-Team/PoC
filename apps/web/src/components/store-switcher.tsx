@@ -89,7 +89,7 @@ export function StoreSwitcher({
                 <IconPlus className="size-4" />
               </div>
               <div className="font-medium text-muted-foreground">
-                Connetti store
+                Connect store
               </div>
             </DropdownMenuItem>
           </DropdownMenuContent>

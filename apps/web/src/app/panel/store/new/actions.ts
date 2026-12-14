@@ -22,7 +22,7 @@ export async function beginConnectStoreFlow(
 
   const org = formData.get("org")?.toString() ?? "";
   if (!(await requireOrgMembership(db, decorateUser(session), org))) {
-    return { org, orgError: "Seleziona un'organizzazione di cui fai parte" };
+    return { org, orgError: "Pick an organization you're a member of" };
   }
 
   const input = formData.get("shop")?.toString() ?? "";
@@ -31,7 +31,7 @@ export async function beginConnectStoreFlow(
     return {
       shop: input,
       org,
-      error: "Inserisci il dominio dello store, es. mio-store.myshopify.com",
+      error: "Enter the store's domain, e.g. my-store.myshopify.com",
     };
   }
 
