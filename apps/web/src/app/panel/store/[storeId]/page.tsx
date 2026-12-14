@@ -17,7 +17,12 @@ export default async function StoreDashboard({
   if (!store) notFound();
 
   // A store we can't reach is shown as such, not as an error page
-  const info = await fetchShopInfo(getShopifyClient(store)).catch(() => null);
+  const info = await fetchShopInfo(getShopifyClient(store)).catch(
+    (error: Error) => {
+      console.error(`Shop info for ${store.storeFqdn} failed:`, error.message);
+      return null;
+    },
+  );
 
   return (
     <div className="flex flex-col gap-2 p-4">
