@@ -1,3 +1,4 @@
+import type { Session } from "@shopify/shopify-api";
 import type { ShopifyApp } from "./shopify-client";
 
 /**
@@ -14,4 +15,53 @@ export async function beginStoreConnection(
     isOnline: false,
     rawRequest: config.request,
   })) as Response;
+}
+
+/** A store's offline token, as plain data: the caller decides how to store it. */
+export interface OfflineToken {
+  accessToken: string;
+  /** null when the token doesn't expire. */
+  accessTokenExpiresAt: Date | null;
+  refreshToken: string | null;
+  refreshTokenExpiresAt: Date | null;
+  scopes: string;
+}
+
+function tokenFromSession(session: Session): OfflineToken {
+  if (!session.accessToken) throw new Error("Shopify returned no access token");
+  return {
+    accessToken: session.accessToken,
+    accessTokenExpiresAt: session.expires ?? null,
+    refreshToken: session.refreshToken ?? null,
+    refreshTokenExpiresAt: session.refreshTokenExpires ?? null,
+    scopes: session.scope ?? "",
+  };
+}
+
+/**
+ * Finishes the OAuth install flow: validates the redirect Shopify sends the merchant back to
+ * (HMAC, state cookie) and exchanges the code for an expiring offline token (1 h) plus its
+ * refresh token. `headers` clears the state cookie: send them back with the response.
+ */
+export async function completeStoreConnection(
+  app: ShopifyApp,
+  config: { request: Request },
+): Promise<{ headers: Headers; shop: string; token: OfflineToken }> {
+  const { headers, session } = await app.auth.callback<Headers>({
+    rawRequest: config.request,
+    expiring: true,
+  });
+  return { headers, shop: session.shop, token: tokenFromSession(session) };
+}
+
+/**
+ * Trades a refresh token for a new token pair. Shopify replaces the refresh token too:
+ * store the whole result, the old refresh token stops working once the new one is used.
+ */
+export async function refreshOfflineToken(
+  app: ShopifyApp,
+  config: { shop: string; refreshToken: string },
+): Promise<OfflineToken> {
+  const { session } = await app.auth.refreshToken(config);
+  return tokenFromSession(session);
 }

@@ -55,3 +55,5 @@ export async function listUserStores(
     a.storeFqdn.localeCompare(b.storeFqdn),
   );
 }
+
+export { connectStore, getStoreAccessToken } from "./credentials";

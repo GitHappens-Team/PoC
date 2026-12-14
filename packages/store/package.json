@@ -14,8 +14,10 @@
     "typescript": "^5.9.3"
   },
   "dependencies": {
+    "@repo/crypto": "workspace:*",
     "@repo/db": "workspace:*",
-    "@repo/user": "workspace:*",
-    "@repo/organization": "workspace:*"
+    "@repo/organization": "workspace:*",
+    "@repo/shopify": "workspace:*",
+    "@repo/user": "workspace:*"
   }
 }
