@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { LogoMark } from "@/components/logos";
 import { getSonarUser } from "@/lib/session";
+import { decorateUser } from "@repo/user/model";
 import { SignOutButton } from "./sign-out-button";
 import { brand } from "@repo/brand";
 
@@ -13,6 +14,7 @@ import { brand } from "@repo/brand";
 export default async function AppLayout({ children }: LayoutProps<"/">) {
   const session = await getSonarUser();
   if (!session) redirect("/sign-in");
+  const { email } = decorateUser(session).getSupabaseUser();
 
   return (
     <div className="flex min-h-screen flex-1 flex-col">
@@ -38,9 +40,9 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
             </Link>
             <span
               className="hidden max-w-48 truncate px-2 text-small text-ink-muted sm:inline"
-              title={session.email}
+              title={email}
             >
-              {session.email}
+              {email}
             </span>
             <SignOutButton />
           </nav>

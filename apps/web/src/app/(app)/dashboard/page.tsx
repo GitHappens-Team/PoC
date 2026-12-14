@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { IconRocket } from "@tabler/icons-react";
+import { decorateUser } from "@repo/user/model";
 import { requireSonarSession } from "@/lib/session";
 
 export const metadata: Metadata = {
@@ -7,7 +8,8 @@ export const metadata: Metadata = {
 };
 
 export default async function DashboardPage() {
-  const user = await requireSonarSession("/dashboard");
+  const session = await requireSonarSession("/dashboard");
+  const user = decorateUser(session).getSupabaseUser();
 
   const fullName: unknown = user.user_metadata?.full_name;
   const name = typeof fullName === "string" && fullName ? fullName : user.email;
