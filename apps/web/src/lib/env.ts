@@ -44,4 +44,8 @@ export const env = {
   SHOPIFY_CLIENT_ID: () => required("SHOPIFY_CLIENT_ID"),
   SHOPIFY_CLIENT_SECRET: () => required("SHOPIFY_CLIENT_SECRET"),
   SHOPIFY_APP_SCOPES: () => requiredParseArray("SHOPIFY_APP_SCOPES", (s) => s),
+  /** Every key that can still decrypt: "k2:<base64>,k1:<base64>". */
+  ENCRYPTION_KEYS: () => required("ENCRYPTION_KEYS"),
+  /** The key id new values are encrypted with; must be in ENCRYPTION_KEYS. */
+  ENCRYPTION_ACTIVE_KEY_ID: () => required("ENCRYPTION_ACTIVE_KEY_ID"),
 };
