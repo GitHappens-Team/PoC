@@ -1,3 +1,4 @@
+import { Alert } from "@/components/ui/alert";
 import {
   Card,
   CardContent,
@@ -11,8 +12,26 @@ import { listUserOrganizations } from "@repo/organization";
 import { decorateUser } from "@repo/user/model";
 import { NewStoreForm } from "./form";
 
-export default async function NewStore() {
+/** Why the last connection attempt failed, set by the OAuth callback. */
+const connectionErrors: Record<string, string> = {
+  expired:
+    "The connection timed out or was finished in another browser. Please try again.",
+  invalid: "Shopify's response couldn't be verified. Please try again.",
+  rejected:
+    "Shopify didn't grant access to the store. Check the app's settings and try again.",
+  org: "You're no longer a member of the organization you picked.",
+  failed: "Something went wrong while connecting the store. Please try again.",
+};
+
+export default async function NewStore({
+  searchParams,
+}: PageProps<"/panel/store/new">) {
   const session = await requireSonarSession("/panel/store/new");
+  const { error } = await searchParams;
+  const errorMessage =
+    typeof error === "string" && Object.hasOwn(connectionErrors, error)
+      ? connectionErrors[error]
+      : undefined;
   const orgs = await listUserOrganizations(db, decorateUser(session));
 
   return (
@@ -22,7 +41,8 @@ export default async function NewStore() {
           <CardTitle className="text-3xl font-bold">Nuovo Store</CardTitle>
           <CardDescription>Connetti un nuovo store a Sonar</CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="flex flex-col gap-4">
+          {errorMessage && <Alert>{errorMessage}</Alert>}
           <NewStoreForm orgs={orgs} />
         </CardContent>
       </Card>

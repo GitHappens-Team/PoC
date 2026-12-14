@@ -1,4 +1,11 @@
-import type { Session } from "@shopify/shopify-api";
+import {
+  BotActivityDetected,
+  CookieNotFound,
+  HttpResponseError,
+  InvalidHmacError,
+  InvalidOAuthError,
+  type Session,
+} from "@shopify/shopify-api";
 import type { ShopifyApp } from "./shopify-client";
 
 /**
@@ -47,11 +54,50 @@ export async function completeStoreConnection(
   app: ShopifyApp,
   config: { request: Request },
 ): Promise<{ headers: Headers; shop: string; token: OfflineToken }> {
-  const { headers, session } = await app.auth.callback<Headers>({
-    rawRequest: config.request,
-    expiring: true,
-  });
-  return { headers, shop: session.shop, token: tokenFromSession(session) };
+  try {
+    const { headers, session } = await app.auth.callback<Headers>({
+      rawRequest: config.request,
+      expiring: true,
+    });
+    return { headers, shop: session.shop, token: tokenFromSession(session) };
+  } catch (error) {
+    const reason = connectionErrorReason(error);
+    if (!reason) throw error;
+    throw new StoreConnectionError(reason, { cause: error });
+  }
+}
+
+/**
+ * Why a connection failed, in terms the merchant can act on:
+ * - expired: the state cookie is gone (took too long, or finished in another browser)
+ * - invalid: the redirect didn't pass verification (HMAC, state, bot check)
+ * - rejected: Shopify refused to exchange the code for a token
+ */
+export type StoreConnectionErrorReason = "expired" | "invalid" | "rejected";
+
+export class StoreConnectionError extends Error {
+  override name = "StoreConnectionError";
+
+  constructor(
+    readonly reason: StoreConnectionErrorReason,
+    options?: ErrorOptions,
+  ) {
+    super(`Store connection failed: ${reason}`, options);
+  }
+}
+
+function connectionErrorReason(
+  error: unknown,
+): StoreConnectionErrorReason | null {
+  if (error instanceof CookieNotFound) return "expired";
+  if (
+    error instanceof InvalidOAuthError ||
+    error instanceof InvalidHmacError ||
+    error instanceof BotActivityDetected
+  )
+    return "invalid";
+  if (error instanceof HttpResponseError) return "rejected";
+  return null;
 }
 
 /**
