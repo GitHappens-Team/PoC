@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerSupabase } from "@repo/auth";
 import { env } from "@/lib/env";
 
-const PROTECTED = ["/dashboard"];
+const PROTECTED = ["/panel"];
 
 /**
  * Runs before every page: refreshes the Supabase session (pages can't write
@@ -22,12 +22,18 @@ export async function proxy(request: NextRequest) {
       },
       setAll(cookiesToSet, headers) {
         // Fresh tokens on the request, so the page rendering after this sees them...
-        cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
+        cookiesToSet.forEach(({ name, value }) =>
+          request.cookies.set(name, value),
+        );
         response = NextResponse.next({ request });
         // ...and on the response, so the browser stores them.
-        cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+        cookiesToSet.forEach(({ name, value, options }) =>
+          response.cookies.set(name, value, options),
+        );
         // Keeps CDNs from caching a response that carries someone's session.
-        Object.entries(headers).forEach(([key, value]) => response.headers.set(key, value));
+        Object.entries(headers).forEach(([key, value]) =>
+          response.headers.set(key, value),
+        );
       },
     },
   });
@@ -36,7 +42,9 @@ export async function proxy(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
 
   const { pathname, search } = request.nextUrl;
-  const isProtected = PROTECTED.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  const isProtected = PROTECTED.some(
+    (p) => pathname === p || pathname.startsWith(`${p}/`),
+  );
 
   if (!data?.claims && isProtected) {
     const url = new URL("/sign-in", request.url);
@@ -49,5 +57,7 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // Every path except Next's static output and plain asset files.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|fonts/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?)$).*)"],
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|fonts/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?)$).*)",
+  ],
 };

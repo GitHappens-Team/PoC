@@ -52,7 +52,7 @@ Requisiti: Node 22+ (vedi `.nvmrc`), pnpm 10 (`corepack enable`) e Docker in ese
 
 - Login solo con Google tramite Supabase Auth (flusso PKCE): la server action di
   `sign-in` reindirizza a Google, `/auth/callback` scambia il codice con la sessione.
-- `src/proxy.ts` rinnova i cookie di sessione a ogni richiesta e protegge `/dashboard`;
+- `src/proxy.ts` rinnova i cookie di sessione a ogni richiesta e protegge `/panel`;
   le pagine verificano l'utente con `getSession()` / `requireSession()`.
 - Gli utenti stanno in `auth.users` di Supabase. Le query fatte per conto di un utente
   passano da `withRls(db, claims, fn)`, che esegue la transazione con ruolo `authenticated`
