@@ -9,6 +9,12 @@ export function createDb(url: string) {
   return drizzle(postgres(url, { prepare: false }), { schema });
 }
 
+export type UserRLSClaims = {
+  sub: string;
+  role?: string;
+  [k: string]: unknown;
+};
+
 /**
  * Wraps db transactions with needed RLS instructions
  * @param db drizzle's db object
@@ -18,7 +24,7 @@ export function createDb(url: string) {
  */
 export async function withRls<T>(
   db: Db,
-  claims: { sub: string; role?: string; [k: string]: unknown },
+  claims: UserRLSClaims,
   fn: (
     tx: PgTransaction<
       PostgresJsQueryResultHKT,

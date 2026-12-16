@@ -1,0 +1,23 @@
+{
+  "name": "@repo/store",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.5",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "@repo/crypto": "workspace:*",
+    "@repo/db": "workspace:*",
+    "@repo/organization": "workspace:*",
+    "@repo/shopify": "workspace:*",
+    "@repo/user": "workspace:*"
+  }
+}

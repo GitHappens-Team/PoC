@@ -1,0 +1,251 @@
+{
+  "id": "fb339e6e-2524-4ad4-810a-a09e1f10f3d6",
+  "prevId": "37e3b330-0a66-4de8-84db-3b36ddc46a44",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.sonar_organization": {
+      "name": "sonar_organization",
+      "schema": "",
+      "columns": {
+        "organization_id": {
+          "name": "organization_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.sonar_organization_authorization": {
+      "name": "sonar_organization_authorization",
+      "schema": "",
+      "columns": {
+        "organization": {
+          "name": "organization",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user": {
+          "name": "user",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "role": {
+          "name": "role",
+          "type": "sonar_user_org_role",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'Base'"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "sonar_organization_authorization_organization_sonar_organization_organization_id_fk": {
+          "name": "sonar_organization_authorization_organization_sonar_organization_organization_id_fk",
+          "tableFrom": "sonar_organization_authorization",
+          "columnsFrom": [
+            "organization"
+          ],
+          "tableTo": "sonar_organization",
+          "columnsTo": [
+            "organization_id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "sonar_organization_authorization_user_sonar_user_id_fk": {
+          "name": "sonar_organization_authorization_user_sonar_user_id_fk",
+          "tableFrom": "sonar_organization_authorization",
+          "columnsFrom": [
+            "user"
+          ],
+          "tableTo": "sonar_user",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {
+        "sonar_organization_authorization_user_organization_pk": {
+          "name": "sonar_organization_authorization_user_organization_pk",
+          "columns": [
+            "user",
+            "organization"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.sonar_user": {
+      "name": "sonar_user",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "sonar_user_id_users_id_fk": {
+          "name": "sonar_user_id_users_id_fk",
+          "tableFrom": "sonar_user",
+          "columnsFrom": [
+            "id"
+          ],
+          "tableTo": "users",
+          "schemaTo": "auth",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.sonar_store": {
+      "name": "sonar_store",
+      "schema": "",
+      "columns": {
+        "storeId": {
+          "name": "storeId",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "storeFqdn": {
+          "name": "storeFqdn",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "sonar_store_fqdn_uniqueness": {
+          "name": "sonar_store_fqdn_uniqueness",
+          "columns": [
+            "storeFqdn"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.sonar_store_authorization": {
+      "name": "sonar_store_authorization",
+      "schema": "",
+      "columns": {
+        "organization": {
+          "name": "organization",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "store": {
+          "name": "store",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "sonar_store_authorization_organization_sonar_organization_organization_id_fk": {
+          "name": "sonar_store_authorization_organization_sonar_organization_organization_id_fk",
+          "tableFrom": "sonar_store_authorization",
+          "columnsFrom": [
+            "organization"
+          ],
+          "tableTo": "sonar_organization",
+          "columnsTo": [
+            "organization_id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "sonar_store_authorization_store_sonar_store_storeId_fk": {
+          "name": "sonar_store_authorization_store_sonar_store_storeId_fk",
+          "tableFrom": "sonar_store_authorization",
+          "columnsFrom": [
+            "store"
+          ],
+          "tableTo": "sonar_store",
+          "columnsTo": [
+            "storeId"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {
+        "sonar_store_authorization_organization_store_pk": {
+          "name": "sonar_store_authorization_organization_store_pk",
+          "columns": [
+            "organization",
+            "store"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {
+    "public.sonar_user_org_role": {
+      "name": "sonar_user_org_role",
+      "schema": "public",
+      "values": [
+        "Admin",
+        "Manager",
+        "Base"
+      ]
+    }
+  },
+  "schemas": {},
+  "views": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}
