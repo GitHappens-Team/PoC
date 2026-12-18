@@ -5,6 +5,12 @@ import { decorateUser } from "@repo/user/model";
 import { db } from "@/lib/db";
 import { requireSonarSession } from "@/lib/session";
 import { getShopifyClient } from "@/lib/shopify";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 
 export default async function StoreDashboard({
   params,
@@ -25,18 +31,32 @@ export default async function StoreDashboard({
   );
 
   return (
-    <div className="flex flex-col gap-2 p-4">
-      <h1 className="text-title">{info?.name ?? store.storeFqdn}</h1>
-      {info ? (
-        <p className="text-body text-ink-muted">
-          {store.storeFqdn} · {info.planName} plan
-        </p>
-      ) : (
-        <p className="text-body text-ink-muted">
-          Couldn&apos;t reach Shopify for {store.storeFqdn}. If this keeps
-          happening, connect the store again.
-        </p>
-      )}
+    <div className="flex flex-col gap-4 p-4">
+      <h1 className="text-title">Store</h1>
+      <Card className="w-full max-w-md">
+        <CardHeader>
+          <CardTitle>{info?.name ?? store.storeFqdn}</CardTitle>
+        </CardHeader>
+        <CardContent className="grid gap-3">
+          <div>
+            <p className="text-sm font-medium">Address</p>
+            <a
+              className="text-sm text-ink-muted underline"
+              href={`https://${store.storeFqdn}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {store.storeFqdn}
+            </a>
+          </div>
+          <div>
+            <p className="text-sm font-medium">Credentials</p>
+            <p className="text-sm text-ink-muted">
+              {info ? "Connected and verified" : "Could not be verified"}
+            </p>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

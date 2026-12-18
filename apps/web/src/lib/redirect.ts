@@ -1,4 +1,4 @@
-export const DEFAULT_AFTER_SIGN_IN = "/dashboard";
+export const DEFAULT_AFTER_SIGN_IN = "/panel";
 
 /**
  * Only same-origin paths are allowed as post-auth destinations, so a crafted

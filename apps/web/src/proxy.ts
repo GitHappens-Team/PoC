@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerSupabase } from "@repo/auth";
 import { env } from "@/lib/env";
 
-const PROTECTED = ["/dashboard"];
+const PROTECTED = ["/panel"];
 
 /**
  * Runs before every page: refreshes the Supabase session (pages can't write
