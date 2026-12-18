@@ -17,5 +17,8 @@ export async function scanThemes(store: UserStore) {
             }
         }`);
 
+  // TODO: Assemble graph (of themes for now), save into DB, show with ReactFlow (next issue)
+  // TODO: Convert to business object
+
   console.log(JSON.stringify(themes));
 }
