@@ -8,7 +8,11 @@ import {
 import type { ShopifyApp, ShopifyClient } from "./shopify-client";
 
 export type { ShopifyApp, ShopifyClient } from "./shopify-client";
-export { fetchShopInfo, type ShopInfo } from "./shop";
+export {
+  fetchShopInfo,
+  type ShopInfo,
+  type ShopifyCount,
+} from "./shop";
 
 export interface ShopifyAppConfig {
   clientId: string;

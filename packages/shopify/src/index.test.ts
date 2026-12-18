@@ -25,7 +25,48 @@ const app = createShopifyApp({
 function shopResponse() {
   return new Response(
     JSON.stringify({
-      data: { shop: { name: "Test Store", plan: { displayName: "Basic" } } },
+      data: {
+        shop: {
+          name: "Test Store",
+          description: "A sample store",
+          createdAt: "2025-01-02T03:04:05Z",
+          updatedAt: "2025-06-07T08:09:10Z",
+          url: "https://test-store.myshopify.com",
+          myshopifyDomain: "test-store.myshopify.com",
+          primaryDomain: {
+            host: "test-store.myshopify.com",
+            url: "https://test-store.myshopify.com",
+            sslEnabled: true,
+          },
+          shopAddress: {
+            formatted: ["123 Main Street", "Ottawa, Ontario K1A 0B1", "Canada"],
+          },
+          currencyCode: "CAD",
+          ianaTimezone: "America/Toronto",
+          timezoneAbbreviation: "EST",
+          unitSystem: "METRIC",
+          weightUnit: "KILOGRAMS",
+          taxesIncluded: true,
+          taxShipping: false,
+          setupRequired: false,
+          plan: {
+            publicDisplayName: "Basic",
+            shopifyPlus: false,
+            partnerDevelopment: true,
+          },
+        },
+        productCounts: { count: 25, precision: "EXACT" },
+        activeProductCounts: { count: 20, precision: "EXACT" },
+        draftProductCounts: { count: 3, precision: "EXACT" },
+        archivedProductCounts: { count: 2, precision: "EXACT" },
+        collectionCount: { count: 8, precision: "EXACT" },
+        currentAppInstallation: {
+          accessScopes: [
+            { handle: "read_products", description: "Read products" },
+            { handle: "read_inventory", description: "Read inventory" },
+          ],
+        },
+      },
     }),
     { status: 200, headers: { "Content-Type": "application/json" } },
   );
@@ -101,7 +142,7 @@ describe("createShopifyClient", () => {
 });
 
 describe("fetchShopInfo", () => {
-  it("returns the shop's name and plan", async () => {
+  it("returns shop details and requests their GraphQL fields", async () => {
     fetchMock.mockImplementation(async () => shopResponse());
     const client = createShopifyClient(app, {
       shop: "my-store",
@@ -110,8 +151,64 @@ describe("fetchShopInfo", () => {
 
     await expect(fetchShopInfo(client)).resolves.toEqual({
       name: "Test Store",
-      planName: "Basic",
+      description: "A sample store",
+      createdAt: "2025-01-02T03:04:05Z",
+      updatedAt: "2025-06-07T08:09:10Z",
+      plan: { name: "Basic", isPlus: false, partnerDevelopment: true },
+      url: "https://test-store.myshopify.com",
+      myshopifyDomain: "test-store.myshopify.com",
+      primaryDomain: {
+        host: "test-store.myshopify.com",
+        url: "https://test-store.myshopify.com",
+        sslEnabled: true,
+      },
+      address: "123 Main Street, Ottawa, Ontario K1A 0B1, Canada",
+      currencyCode: "CAD",
+      ianaTimezone: "America/Toronto",
+      timezoneAbbreviation: "EST",
+      unitSystem: "METRIC",
+      weightUnit: "KILOGRAMS",
+      taxesIncluded: true,
+      taxShipping: false,
+      setupRequired: false,
+      productCounts: {
+        total: { count: 25, precision: "EXACT" },
+        active: { count: 20, precision: "EXACT" },
+        draft: { count: 3, precision: "EXACT" },
+        archived: { count: 2, precision: "EXACT" },
+      },
+      collectionCount: { count: 8, precision: "EXACT" },
+      grantedScopes: [
+        { handle: "read_products", description: "Read products" },
+        { handle: "read_inventory", description: "Read inventory" },
+      ],
     });
+
+    const requestBody = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body));
+    expect(requestBody.query).toContain("shopAddress");
+    expect(requestBody.query).toContain("primaryDomain");
+    expect(requestBody.query).toContain("currencyCode");
+    expect(requestBody.query).toContain("timezoneAbbreviation");
+    expect(requestBody.query).toContain("productsCount");
+    expect(requestBody.query).toContain("collectionsCount");
+    expect(requestBody.query).toContain("currentAppInstallation");
+  });
+
+  it("returns a null address when Shopify has no formatted address", async () => {
+    fetchMock.mockImplementation(async () => {
+      const response = await shopResponse().json();
+      response.data.shop.shopAddress.formatted = [];
+      return new Response(JSON.stringify(response), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    });
+    const client = createShopifyClient(app, {
+      shop: "my-store",
+      accessToken: async () => "token",
+    });
+
+    await expect(fetchShopInfo(client)).resolves.toMatchObject({ address: null });
   });
 });
 
