@@ -1,10 +1,10 @@
-"use client"
+"use client";
 
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "@/components/ui/collapsible"
+} from "@/components/ui/collapsible";
 import {
   SidebarGroup,
   SidebarGroupLabel,
@@ -14,22 +14,24 @@ import {
   SidebarMenuSub,
   SidebarMenuSubButton,
   SidebarMenuSubItem,
-} from "@/components/ui/sidebar"
-import { IconChevronRight } from "@tabler/icons-react"
+} from "@/components/ui/sidebar";
+import { IconChevronRight } from "@tabler/icons-react";
 
 export function NavMain({
   items,
+  storeId,
 }: {
   items: {
-    title: string
-    url: string
-    icon?: React.ReactNode
-    isActive?: boolean
+    title: string;
+    url: string;
+    icon?: React.ReactNode;
+    isActive?: boolean;
     items?: {
-      title: string
-      url: string
-    }[]
-  }[]
+      title: string;
+      url: string | ((storeId: string) => string);
+    }[];
+  }[];
+  storeId: string;
 }) {
   return (
     <SidebarGroup>
@@ -55,7 +57,13 @@ export function NavMain({
                   {item.items?.map((subItem) => (
                     <SidebarMenuSubItem key={subItem.title}>
                       <SidebarMenuSubButton asChild>
-                        <a href={subItem.url}>
+                        <a
+                          href={
+                            typeof subItem.url == "string"
+                              ? subItem.url
+                              : subItem.url(storeId)
+                          }
+                        >
                           <span>{subItem.title}</span>
                         </a>
                       </SidebarMenuSubButton>
@@ -68,5 +76,5 @@ export function NavMain({
         ))}
       </SidebarMenu>
     </SidebarGroup>
-  )
+  );
 }
