@@ -1,16 +1,34 @@
+import type { QueryCost } from "@repo/shopify";
 import { throttleDelayMs } from "@repo/shopify/paginate.poc";
 import { UserStore } from "@repo/store";
 import { sleep } from "workflow";
 import { concludeScanRecord } from "./scan_record.poc.step";
+import { mockThemesPage, stressBurst } from "./scan_test_modes.poc.step";
 import { scanThemesPage } from "./scan_themes.poc.step";
 
+/**
+ * - real: the store's themes
+ * - mock: `pages` pages of fake themes, to test many steps and resume
+ * - stress: `pages` bursts of expensive real queries at once, to get throttled
+ */
+export type ScanMode = "real" | "mock" | "stress";
+
 /** The caller creates the scan row (status "running") before starting the run. */
-export async function scanStore(store: UserStore, scanId: string) {
+export async function scanStore(
+  store: UserStore,
+  scanId: string,
+  mode: ScanMode = "real",
+  pages = 1,
+) {
   "use workflow";
 
   try {
-    const themes = await scanThemes(store, scanId);
-    console.log(`Scan ${scanId}: saved ${themes} themes`);
+    const themes = await paginate((after) => {
+      if (mode === "mock") return mockThemesPage(scanId, after, pages);
+      if (mode === "stress") return stressBurst(store, after, pages);
+      return scanThemesPage(store, scanId, after);
+    });
+    console.log(`Scan ${scanId} (${mode}): saved ${themes} themes`);
   } catch (error) {
     // A step failed for good (retries used up): mark the scan, then let the run fail too.
     await concludeScanRecord(scanId, "failed");
@@ -21,21 +39,28 @@ export async function scanStore(store: UserStore, scanId: string) {
 }
 
 /**
- * Pages through the themes, one step per page: a retry or a resume restarts from the
- * last page. Between pages it sleeps (durably, not inside a step) when Shopify's
- * query budget is too low for the next one.
+ * Loops over pages, one step per page: a retry or a resume restarts from the last page.
+ * Between pages it sleeps (durably, not inside a step) when Shopify's query budget is
+ * too low for the next one.
  */
-async function scanThemes(store: UserStore, scanId: string) {
+async function paginate(
+  fetchPage: (
+    after: string | null,
+  ) => Promise<{ next: string | null; cost: QueryCost | null; saved: number }>,
+) {
   let saved = 0;
   let after: string | null = null;
 
   do {
-    const page = await scanThemesPage(store, scanId, after);
+    const page = await fetchPage(after);
     saved += page.saved;
     after = page.next;
 
     const wait = throttleDelayMs(page.cost);
-    if (after && wait > 0) await sleep(wait);
+    if (after && wait > 0) {
+      console.log(`Waiting ${wait} ms for Shopify's query budget`);
+      await sleep(wait);
+    }
   } while (after);
 
   return saved;

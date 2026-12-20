@@ -11,10 +11,22 @@ import {
 import { decorateUser } from "@repo/user/model";
 import { revalidatePath } from "next/cache";
 import { notFound } from "next/navigation";
-import { scanStore } from "./scan.poc.workflow";
+import { scanStore, type ScanMode } from "./scan.poc.workflow";
 import { start } from "workflow/api";
 
-export async function pocStoreScan(storeId: string) {
+const MODES: ScanMode[] = ["real", "mock", "stress"];
+const MAX_PAGES = 100;
+
+export async function pocStoreScan(
+  storeId: string,
+  mode: ScanMode = "real",
+  pages = 1,
+) {
+  // Server actions can be called with any arguments: check them.
+  if (!MODES.includes(mode)) throw new Error(`Unknown scan mode: ${mode}`);
+  if (!Number.isInteger(pages) || pages < 1 || pages > MAX_PAGES)
+    throw new Error(`pages must be 1-${MAX_PAGES}`);
+
   const session = await requireSonarSession();
   const stores = await listUserStores(db, decorateUser(session));
 
@@ -27,7 +39,7 @@ export async function pocStoreScan(storeId: string) {
 
   let runId: string;
   try {
-    runId = (await start(scanStore, [store, scanId])).runId;
+    runId = (await start(scanStore, [store, scanId, mode, pages])).runId;
   } catch (error) {
     await concludeScan(db, scanId, "failed");
     throw error;

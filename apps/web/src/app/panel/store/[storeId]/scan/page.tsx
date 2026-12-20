@@ -6,6 +6,9 @@ import { decorateUser } from "@repo/user/model";
 import { pocStoreScan } from "./actions.poc";
 import { ScanMonitor } from "./scan-monitor.poc";
 
+const MOCK_PAGES = 30;
+const STRESS_ROUNDS = 10;
+
 export default async function StoreScan({
   params,
 }: PageProps<"/panel/store/[storeId]/scan">) {
@@ -16,15 +19,40 @@ export default async function StoreScan({
   return (
     <div className="flex flex-col gap-4 p-4">
       <h1>Scan PoC</h1>
-      <form
-        action={async () => {
-          "use server";
+      <div className="flex flex-wrap gap-2">
+        <form
+          action={async () => {
+            "use server";
 
-          await pocStoreScan(storeId);
-        }}
-      >
-        <Button type="submit">Start scan</Button>
-      </form>
+            await pocStoreScan(storeId);
+          }}
+        >
+          <Button type="submit">Start scan</Button>
+        </form>
+        {/* Test modes: fake pages to test resume, an expensive query to test throttling */}
+        <form
+          action={async () => {
+            "use server";
+
+            await pocStoreScan(storeId, "mock", MOCK_PAGES);
+          }}
+        >
+          <Button type="submit" variant="secondary">
+            Mock scan ({MOCK_PAGES} pages)
+          </Button>
+        </form>
+        <form
+          action={async () => {
+            "use server";
+
+            await pocStoreScan(storeId, "stress", STRESS_ROUNDS);
+          }}
+        >
+          <Button type="submit" variant="secondary">
+            Stress scan ({STRESS_ROUNDS} rounds)
+          </Button>
+        </form>
+      </div>
       <ScanMonitor scans={scans} />
     </div>
   );
