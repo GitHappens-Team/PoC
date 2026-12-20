@@ -58,11 +58,11 @@ export function NavMain({
                     <SidebarMenuSubItem key={subItem.title}>
                       <SidebarMenuSubButton asChild>
                         <a
-                          href={
+                          href={`/panel/store/${
                             typeof subItem.url == "string"
                               ? subItem.url
                               : subItem.url(storeId)
-                          }
+                          }`}
                         >
                           <span>{subItem.title}</span>
                         </a>
