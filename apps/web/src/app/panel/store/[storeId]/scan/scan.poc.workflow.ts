@@ -1,15 +1,12 @@
 import { throttleDelayMs } from "@repo/shopify/paginate.poc";
 import { UserStore } from "@repo/store";
-import { getWorkflowMetadata, sleep } from "workflow";
-import { concludeScanRecord, startScanRecord } from "./scan_record.poc.step";
+import { sleep } from "workflow";
+import { concludeScanRecord } from "./scan_record.poc.step";
 import { scanThemesPage } from "./scan_themes.poc.step";
 
-/** `scanId` comes from the caller, so a retried first step can't create a second scan. */
+/** The caller creates the scan row (status "running") before starting the run. */
 export async function scanStore(store: UserStore, scanId: string) {
   "use workflow";
-
-  const { workflowRunId } = getWorkflowMetadata();
-  await startScanRecord(scanId, store.storeId, workflowRunId);
 
   try {
     const themes = await scanThemes(store, scanId);

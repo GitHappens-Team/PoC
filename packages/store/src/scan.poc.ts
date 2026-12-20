@@ -14,12 +14,16 @@ export interface ScanNodeInput {
 
 export async function createScan(
   db: Db,
-  input: { scanId: string; storeId: string; runId: string },
+  input: { scanId: string; storeId: string },
 ) {
   await db
     .insert(scan)
-    .values({ scan_id: input.scanId, store: input.storeId, run_id: input.runId })
+    .values({ scan_id: input.scanId, store: input.storeId })
     .onConflictDoNothing();
+}
+
+export async function setScanRunId(db: Db, scanId: string, runId: string) {
+  await db.update(scan).set({ run_id: runId }).where(eq(scan.scan_id, scanId));
 }
 
 export async function saveScanNodes(
@@ -44,3 +48,4 @@ export async function concludeScan(
     .set({ status, concluded_at: new Date() })
     .where(eq(scan.scan_id, scanId));
 }
+

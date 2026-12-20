@@ -3,7 +3,13 @@
 import { db } from "@/lib/db";
 import { requireSonarSession } from "@/lib/session";
 import { listUserStores } from "@repo/store";
+import {
+  concludeScan,
+  createScan,
+  setScanRunId,
+} from "@repo/store/scan.poc";
 import { decorateUser } from "@repo/user/model";
+import { revalidatePath } from "next/cache";
 import { notFound } from "next/navigation";
 import { scanStore } from "./scan.poc.workflow";
 import { start } from "workflow/api";
@@ -15,5 +21,18 @@ export async function pocStoreScan(storeId: string) {
   const store = stores.find((s) => s.storeId === storeId);
   if (!store) notFound();
 
-  await start(scanStore, [store, crypto.randomUUID()]);
+  // The row exists before the run starts, so the monitor shows the scan right away.
+  const scanId = crypto.randomUUID();
+  await createScan(db, { scanId, storeId });
+
+  let runId: string;
+  try {
+    runId = (await start(scanStore, [store, scanId])).runId;
+  } catch (error) {
+    await concludeScan(db, scanId, "failed");
+    throw error;
+  }
+  await setScanRunId(db, scanId, runId);
+
+  revalidatePath(`/panel/store/${storeId}/scan`);
 }
