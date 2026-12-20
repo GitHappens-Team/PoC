@@ -1,6 +1,8 @@
+import { db } from "@/lib/db";
 import { getStoreShopifyClient } from "@/lib/shopify";
 import { fetchPage } from "@repo/shopify/paginate.poc";
 import { UserStore } from "@repo/store";
+import { saveScanNodes } from "@repo/store/scan.poc";
 
 export interface ShopifyTheme {
   id: string;
@@ -32,10 +34,31 @@ const THEMES_QUERY = `#graphql
 // TODO: Assemble graph (of themes for now), save into DB, show with ReactFlow (next issue)
 // TODO: Convert to business object
 
-/** One page of the store's themes: the workflow loops over pages, one step each. */
-export async function fetchThemesPage(store: UserStore, after: string | null) {
+/**
+ * One page of the store's themes, saved as scan nodes. The workflow loops over pages,
+ * one step each; only the cursor and the cost go back to it, not the themes.
+ */
+export async function scanThemesPage(
+  store: UserStore,
+  scanId: string,
+  after: string | null,
+) {
   "use step";
 
   const shopi = getStoreShopifyClient(store);
-  return fetchPage<ShopifyTheme>(shopi, THEMES_QUERY, ["themes"], { after });
+  const page = await fetchPage<ShopifyTheme>(shopi, THEMES_QUERY, ["themes"], {
+    after,
+  });
+
+  await saveScanNodes(
+    db,
+    scanId,
+    page.nodes.map((theme) => ({
+      node_id: theme.id,
+      kind: "theme",
+      content: theme,
+    })),
+  );
+
+  return { next: page.next, cost: page.cost, saved: page.nodes.length };
 }

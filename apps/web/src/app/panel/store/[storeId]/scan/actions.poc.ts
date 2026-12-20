@@ -15,5 +15,5 @@ export async function pocStoreScan(storeId: string) {
   const store = stores.find((s) => s.storeId === storeId);
   if (!store) notFound();
 
-  await start(scanStore, [store]);
+  await start(scanStore, [store, crypto.randomUUID()]);
 }

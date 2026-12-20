@@ -1,16 +1,26 @@
 import { throttleDelayMs } from "@repo/shopify/paginate.poc";
 import { UserStore } from "@repo/store";
-import { sleep } from "workflow";
-import { fetchThemesPage, type ShopifyTheme } from "./scan_themes.poc.step";
+import { getWorkflowMetadata, sleep } from "workflow";
+import { concludeScanRecord, startScanRecord } from "./scan_record.poc.step";
+import { scanThemesPage } from "./scan_themes.poc.step";
 
-export async function scanStore(store: UserStore) {
+/** `scanId` comes from the caller, so a retried first step can't create a second scan. */
+export async function scanStore(store: UserStore, scanId: string) {
   "use workflow";
 
-  const themes = await scanThemes(store);
-  console.log(`Scanned ${themes.length} themes`, themes);
+  const { workflowRunId } = getWorkflowMetadata();
+  await startScanRecord(scanId, store.storeId, workflowRunId);
 
-  // TODO: build the graph and save it (no DB yet)
-  return { themes };
+  try {
+    const themes = await scanThemes(store, scanId);
+    console.log(`Scan ${scanId}: saved ${themes} themes`);
+  } catch (error) {
+    // A step failed for good (retries used up): mark the scan, then let the run fail too.
+    await concludeScanRecord(scanId, "failed");
+    throw error;
+  }
+
+  await concludeScanRecord(scanId, "succeeded");
 }
 
 /**
@@ -18,18 +28,18 @@ export async function scanStore(store: UserStore) {
  * last page. Between pages it sleeps (durably, not inside a step) when Shopify's
  * query budget is too low for the next one.
  */
-async function scanThemes(store: UserStore) {
-  const themes: ShopifyTheme[] = [];
+async function scanThemes(store: UserStore, scanId: string) {
+  let saved = 0;
   let after: string | null = null;
 
   do {
-    const page = await fetchThemesPage(store, after);
-    themes.push(...page.nodes);
+    const page = await scanThemesPage(store, scanId, after);
+    saved += page.saved;
     after = page.next;
 
     const wait = throttleDelayMs(page.cost);
     if (after && wait > 0) await sleep(wait);
   } while (after);
 
-  return themes;
+  return saved;
 }
