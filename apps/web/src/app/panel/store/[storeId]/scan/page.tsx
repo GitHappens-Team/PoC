@@ -8,6 +8,7 @@ import { ScanMonitor } from "./scan-monitor.poc";
 
 const MOCK_PAGES = 30;
 const STRESS_ROUNDS = 10;
+const FLAKY_PAGES = 10;
 
 export default async function StoreScan({
   params,
@@ -29,7 +30,7 @@ export default async function StoreScan({
         >
           <Button type="submit">Start scan</Button>
         </form>
-        {/* Test modes: fake pages to test resume, an expensive query to test throttling */}
+        {/* Test modes: resume (mock), throttling (stress), step retries (flaky) */}
         <form
           action={async () => {
             "use server";
@@ -50,6 +51,17 @@ export default async function StoreScan({
         >
           <Button type="submit" variant="secondary">
             Stress scan ({STRESS_ROUNDS} rounds)
+          </Button>
+        </form>
+        <form
+          action={async () => {
+            "use server";
+
+            await pocStoreScan(storeId, "flaky", FLAKY_PAGES);
+          }}
+        >
+          <Button type="submit" variant="secondary">
+            Flaky scan ({FLAKY_PAGES} pages)
           </Button>
         </form>
       </div>

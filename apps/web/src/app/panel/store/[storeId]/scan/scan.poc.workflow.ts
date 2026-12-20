@@ -3,15 +3,20 @@ import { throttleDelayMs } from "@repo/shopify/paginate.poc";
 import { UserStore } from "@repo/store";
 import { sleep } from "workflow";
 import { concludeScanRecord } from "./scan_record.poc.step";
-import { mockThemesPage, stressBurst } from "./scan_test_modes.poc.step";
+import {
+  flakyThemesPage,
+  mockThemesPage,
+  stressBurst,
+} from "./scan_test_modes.poc.step";
 import { scanThemesPage } from "./scan_themes.poc.step";
 
 /**
  * - real: the store's themes
  * - mock: `pages` pages of fake themes, to test many steps and resume
  * - stress: `pages` bursts of expensive real queries at once, to get throttled
+ * - flaky: `pages` pages of fake themes that fail and recover, to test step retries
  */
-export type ScanMode = "real" | "mock" | "stress";
+export type ScanMode = "real" | "mock" | "stress" | "flaky";
 
 /** The caller creates the scan row (status "running") before starting the run. */
 export async function scanStore(
@@ -26,6 +31,7 @@ export async function scanStore(
     const themes = await paginate((after) => {
       if (mode === "mock") return mockThemesPage(scanId, after, pages);
       if (mode === "stress") return stressBurst(store, after, pages);
+      if (mode === "flaky") return flakyThemesPage(scanId, after, pages);
       return scanThemesPage(store, scanId, after);
     });
     console.log(`Scan ${scanId} (${mode}): saved ${themes} themes`);

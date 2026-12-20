@@ -3,9 +3,10 @@ import { getStoreShopifyClient } from "@/lib/shopify";
 import type { QueryCost } from "@repo/shopify";
 import { UserStore } from "@repo/store";
 import { saveScanNodes } from "@repo/store/scan.poc";
+import { getStepMetadata, RetryableError } from "workflow";
 import type { ShopifyTheme } from "./scan_themes.poc.step";
 
-// Test-only page sources for the PoC. Both use the page number as the cursor ("0", "1", ...).
+// Test-only page sources for the PoC. All use the page number as the cursor ("0", "1", ...).
 
 const MOCK_THEMES_PER_PAGE = 50;
 const MOCK_PAGE_MS = 1000;
@@ -126,5 +127,63 @@ export async function stressBurst(
     next: round + 1 < rounds ? String(round + 1) : null,
     cost: lowest,
     saved: 0,
+  };
+}
+
+const FLAKY_THEMES_PER_PAGE = 20;
+const FLAKY_RETRY_AFTER_MS = 2000;
+
+/**
+ * Fake themes like the mock scan, but pages fail on purpose and then recover:
+ * - page 1, 4, 7...: a plain error on the 1st attempt, retried right away
+ * - page 2, 5, 8...: a RetryableError on the 1st and 2nd attempts, retried after 2 s
+ * - page 0, 3, 6...: never fail
+ * Pages fail *after* saving their nodes, so a retry also checks the insert ignores repeats.
+ * Expected: the scan succeeds with exactly pages * 20 nodes.
+ * Used to test workflow technology about recovering from transient failures.
+ */
+export async function flakyThemesPage(
+  scanId: string,
+  after: string | null,
+  pages: number,
+) {
+  "use step";
+
+  const page = after ? Number(after) : 0;
+  const { attempt } = getStepMetadata();
+
+  const themes: ShopifyTheme[] = Array.from(
+    { length: FLAKY_THEMES_PER_PAGE },
+    (_, i) => ({
+      id: `gid://shopify/OnlineStoreTheme/flaky-${page}-${i}`,
+      name: `Flaky theme ${page}-${i}`,
+      role: "UNPUBLISHED",
+      themeStoreId: null,
+    }),
+  );
+  await saveScanNodes(
+    db,
+    scanId,
+    themes.map((theme) => ({ node_id: theme.id, kind: "theme", content: theme })),
+  );
+
+  if (page % 3 === 1 && attempt <= 1) {
+    console.log(`[flaky] page ${page + 1}/${pages}: failing (attempt ${attempt})`);
+    throw new Error(`Flaky page ${page + 1}: transient failure`);
+  }
+  if (page % 3 === 2 && attempt <= 2) {
+    console.log(
+      `[flaky] page ${page + 1}/${pages}: failing, retry in ${FLAKY_RETRY_AFTER_MS} ms (attempt ${attempt})`,
+    );
+    throw new RetryableError(`Flaky page ${page + 1}: try again later`, {
+      retryAfter: FLAKY_RETRY_AFTER_MS,
+    });
+  }
+
+  console.log(`[flaky] page ${page + 1}/${pages} saved (attempt ${attempt})`);
+  return {
+    next: page + 1 < pages ? String(page + 1) : null,
+    cost: null,
+    saved: themes.length,
   };
 }

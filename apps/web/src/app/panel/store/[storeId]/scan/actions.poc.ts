@@ -14,7 +14,7 @@ import { notFound } from "next/navigation";
 import { scanStore, type ScanMode } from "./scan.poc.workflow";
 import { start } from "workflow/api";
 
-const MODES: ScanMode[] = ["real", "mock", "stress"];
+const MODES: ScanMode[] = ["real", "mock", "stress", "flaky"];
 const MAX_PAGES = 100;
 
 export async function pocStoreScan(
