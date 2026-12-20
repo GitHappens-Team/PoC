@@ -1,6 +1,7 @@
-import type { Db } from "@repo/db";
+import { withRls, type Db } from "@repo/db";
 import { scan, scanNode } from "@repo/db/schema";
-import { eq } from "@repo/db/pg";
+import { count, desc, eq } from "@repo/db/pg";
+import type { WithSupabaseUser } from "@repo/user/model";
 
 export type ScanStatus = (typeof scan.$inferSelect)["status"];
 
@@ -49,3 +50,29 @@ export async function concludeScan(
     .where(eq(scan.scan_id, scanId));
 }
 
+/** The store's latest scans the user can see (RLS), newest first, with how many nodes each saved. */
+export async function listStoreScans(
+  db: Db,
+  user: WithSupabaseUser,
+  storeId: string,
+  limit = 10,
+) {
+  return withRls(db, user.getClaims(), (tx) =>
+    tx
+      .select({
+        scanId: scan.scan_id,
+        status: scan.status,
+        startedAt: scan.started_at,
+        concludedAt: scan.concluded_at,
+        nodes: count(scanNode.node_id),
+      })
+      .from(scan)
+      .leftJoin(scanNode, eq(scanNode.scan, scan.scan_id))
+      .where(eq(scan.store, storeId))
+      .groupBy(scan.scan_id)
+      .orderBy(desc(scan.started_at))
+      .limit(limit),
+  );
+}
+
+export type StoreScan = Awaited<ReturnType<typeof listStoreScans>>[number];
