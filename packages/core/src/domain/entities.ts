@@ -1,4 +1,4 @@
-type NodeKind = "installed_app";
+type NodeKind = "installed_app" | "theme";
 
 interface BaseNode {
   id: string;
@@ -8,4 +8,8 @@ interface BaseNode {
 interface InstalledAppNode extends BaseNode {
   node_kind: "installed_app";
   app: any;
+}
+
+interface ThemeNode extends BaseNode {
+  node_kind: "theme";
 }
