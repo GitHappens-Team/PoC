@@ -5,6 +5,23 @@ import { decorateUser } from "@repo/user/model";
 import { db } from "@/lib/db";
 import { requireSonarSession } from "@/lib/session";
 import { getStoreShopifyClient } from "@/lib/shopify";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { RemoveStoreButton } from "./remove-store-button";
+
+/** Renders one labeled value in the store overview. */
+function Detail({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <p className="text-sm font-medium">{label}</p>
+      <div className="text-sm text-ink-muted">{value}</div>
+    </div>
+  );
+}
 
 export default async function StoreDashboard({
   params,
@@ -25,17 +42,45 @@ export default async function StoreDashboard({
   );
 
   return (
-    <div className="flex flex-col gap-2 p-4">
-      <h1 className="text-title">{info?.name ?? store.storeFqdn}</h1>
-      {info ? (
-        <p className="text-body text-ink-muted">
-          {store.storeFqdn} · {info.planName} plan
-        </p>
-      ) : (
-        <p className="text-body text-ink-muted">
-          Couldn&apos;t reach Shopify for {store.storeFqdn}. If this keeps
-          happening, connect the store again.
-        </p>
+    <div className="flex flex-col gap-4 p-4">
+      <h1 className="text-title">Store</h1>
+      <Card className="w-full max-w-md">
+        <CardHeader>
+          <CardTitle>{info?.name ?? store.storeFqdn}</CardTitle>
+        </CardHeader>
+        <CardContent className="grid gap-3">
+          <div>
+            <p className="text-sm font-medium">Address</p>
+            <a
+              className="text-sm text-ink-muted underline"
+              href={`https://${store.storeFqdn}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {store.storeFqdn}
+            </a>
+          </div>
+          <div>
+            <p className="text-sm font-medium">Credentials</p>
+            <p className="text-sm text-ink-muted">
+              {info ? "Connected and verified" : "Could not be verified"}
+            </p>
+          </div>
+          <Detail label="Your effective role" value={store.role} />
+        </CardContent>
+      </Card>
+      {store.role === "Admin" && (
+        <Card className="max-w-3xl">
+          <CardHeader>
+            <CardTitle>Remove store</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <RemoveStoreButton
+              storeId={store.storeId}
+              storeFqdn={store.storeFqdn}
+            />
+          </CardContent>
+        </Card>
       )}
     </div>
   );

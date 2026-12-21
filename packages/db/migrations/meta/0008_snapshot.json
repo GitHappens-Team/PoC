@@ -1,5 +1,5 @@
 {
-  "id": "8f6f9b7f-229b-41e9-ae47-1f3015e85ebd",
+  "id": "6acf90f8-525f-458f-846a-b7bd7fea4eb2",
   "prevId": "71af55f6-59e9-427e-885b-a7c5c6543d67",
   "version": "7",
   "dialect": "postgresql",
@@ -393,173 +393,49 @@
       "checkConstraints": {},
       "isRLSEnabled": true
     },
-    "public.sonar_scan": {
-      "name": "sonar_scan",
-      "schema": "",
+    "private.sonar_store_removal_log": {
+      "name": "sonar_store_removal_log",
+      "schema": "private",
       "columns": {
-        "scan_id": {
-          "name": "scan_id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "store": {
-          "name": "store",
+        "storeId": {
+          "name": "storeId",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
         },
-        "run_id": {
-          "name": "run_id",
+        "storeFqdn": {
+          "name": "storeFqdn",
           "type": "text",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true
         },
-        "status": {
-          "name": "status",
-          "type": "sonar_scan_status",
-          "typeSchema": "public",
+        "organization": {
+          "name": "organization",
+          "type": "uuid",
           "primaryKey": false,
-          "notNull": true,
-          "default": "'running'"
+          "notNull": true
         },
-        "started_at": {
-          "name": "started_at",
+        "actor": {
+          "name": "actor",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "removedAt": {
+          "name": "removedAt",
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
-        },
-        "concluded_at": {
-          "name": "concluded_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {
-        "sonar_scan_store_started_at_idx": {
-          "name": "sonar_scan_store_started_at_idx",
-          "columns": [
-            {
-              "expression": "store",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "started_at",
-              "isExpression": false,
-              "asc": false,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "sonar_scan_store_sonar_store_storeId_fk": {
-          "name": "sonar_scan_store_sonar_store_storeId_fk",
-          "tableFrom": "sonar_scan",
-          "tableTo": "sonar_store",
-          "columnsFrom": [
-            "store"
-          ],
-          "columnsTo": [
-            "storeId"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {
-        "sonar_scan_select_member": {
-          "name": "sonar_scan_select_member",
-          "as": "PERMISSIVE",
-          "for": "SELECT",
-          "to": [
-            "authenticated"
-          ],
-          "using": "exists (\n        select 1 from public.sonar_store_authorization sa\n        where sa.store = \"sonar_scan\".\"store\"\n          and public.sonar_org_role(sa.organization) is not null\n      )"
-        }
-      },
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.sonar_scan_node": {
-      "name": "sonar_scan_node",
-      "schema": "",
-      "columns": {
-        "scan": {
-          "name": "scan",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "node_id": {
-          "name": "node_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "kind": {
-          "name": "kind",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "content": {
-          "name": "content",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true
         }
       },
       "indexes": {},
-      "foreignKeys": {
-        "sonar_scan_node_scan_sonar_scan_scan_id_fk": {
-          "name": "sonar_scan_node_scan_sonar_scan_scan_id_fk",
-          "tableFrom": "sonar_scan_node",
-          "tableTo": "sonar_scan",
-          "columnsFrom": [
-            "scan"
-          ],
-          "columnsTo": [
-            "scan_id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "sonar_scan_node_scan_node_id_pk": {
-          "name": "sonar_scan_node_scan_node_id_pk",
-          "columns": [
-            "scan",
-            "node_id"
-          ]
-        }
-      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
       "uniqueConstraints": {},
-      "policies": {
-        "sonar_scan_node_select_member": {
-          "name": "sonar_scan_node_select_member",
-          "as": "PERMISSIVE",
-          "for": "SELECT",
-          "to": [
-            "authenticated"
-          ],
-          "using": "exists (\n        select 1 from public.sonar_scan s where s.scan_id = \"sonar_scan_node\".\"scan\"\n      )"
-        }
-      },
+      "policies": {},
       "checkConstraints": {},
-      "isRLSEnabled": false
+      "isRLSEnabled": true
     }
   },
   "enums": {
@@ -570,15 +446,6 @@
         "Admin",
         "Manager",
         "Base"
-      ]
-    },
-    "public.sonar_scan_status": {
-      "name": "sonar_scan_status",
-      "schema": "public",
-      "values": [
-        "running",
-        "succeeded",
-        "failed"
       ]
     }
   },
