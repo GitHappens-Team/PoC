@@ -16,6 +16,7 @@
     "@repo/crypto": "workspace:*",
     "@repo/db": "workspace:*",
     "@repo/organization": "workspace:*",
+    "@repo/scan": "workspace:*",
     "@repo/shopify": "workspace:*",
     "@repo/store": "workspace:*",
     "@repo/user": "workspace:*",

@@ -1,4 +1,5 @@
-import type { QueryCost } from "@repo/shopify";
+import { METAFIELD_OWNER_TYPES } from "@repo/scan/metafield-owner-types.poc";
+import type { ScanPage } from "@repo/scan/page.poc";
 import { throttleDelayMs } from "@repo/shopify/paginate.poc";
 import { UserStore } from "@repo/store";
 import { sleep } from "workflow";
@@ -8,10 +9,7 @@ import {
   mockThemesPage,
   stressBurst,
 } from "./scan_test_modes.poc.step";
-import {
-  METAFIELD_OWNER_TYPES,
-  scanMetafieldDefinitionsPage,
-} from "./scan_metafield_definitions.poc.step";
+import { scanMetafieldDefinitionsPage } from "./scan_metafield_definitions.poc.step";
 import { scanThemesPage } from "./scan_themes.poc.step";
 
 /**
@@ -67,9 +65,7 @@ export async function scanStore(
  * too low for the next one.
  */
 async function paginate(
-  fetchPage: (
-    after: string | null,
-  ) => Promise<{ next: string | null; cost: QueryCost | null; saved: number }>,
+  fetchPage: (after: string | null) => Promise<ScanPage>,
 ) {
   let saved = 0;
   let after: string | null = null;
