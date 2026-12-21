@@ -11,6 +11,17 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { RemoveStoreButton } from "./remove-store-button";
+
+/** Renders one labeled value in the store overview. */
+function Detail({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <p className="text-sm font-medium">{label}</p>
+      <div className="text-sm text-ink-muted">{value}</div>
+    </div>
+  );
+}
 
 export default async function StoreDashboard({
   params,
@@ -55,8 +66,22 @@ export default async function StoreDashboard({
               {info ? "Connected and verified" : "Could not be verified"}
             </p>
           </div>
+          <Detail label="Your effective role" value={store.role} />
         </CardContent>
       </Card>
+      {store.role === "Admin" && (
+        <Card className="max-w-3xl">
+          <CardHeader>
+            <CardTitle>Remove store</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <RemoveStoreButton
+              storeId={store.storeId}
+              storeFqdn={store.storeFqdn}
+            />
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }
