@@ -23,3 +23,12 @@ export const storeCredential = privateSchema
     updatedAt: pg.timestamp({ withTimezone: true }).notNull().defaultNow(),
   })
   .enableRLS();
+
+// Keep audit entries after their store, organization, or user has been deleted.
+export const storeRemovalLog = privateSchema.table("sonar_store_removal_log", {
+  storeId: pg.uuid().notNull(),
+  storeFqdn: pg.text().notNull(),
+  organization: pg.uuid().notNull(),
+  actor: pg.uuid().notNull(),
+  removedAt: pg.timestamp({ withTimezone: true }).notNull().defaultNow(),
+}).enableRLS();

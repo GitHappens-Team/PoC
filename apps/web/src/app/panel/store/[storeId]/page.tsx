@@ -1,10 +1,25 @@
 import { notFound } from "next/navigation";
-import { fetchShopInfo } from "@repo/shopify";
 import { listUserStores } from "@repo/store";
 import { decorateUser } from "@repo/user/model";
 import { db } from "@/lib/db";
 import { requireSonarSession } from "@/lib/session";
-import { getShopifyClient } from "@/lib/shopify";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { RemoveStoreButton } from "./remove-store-button";
+
+/** Renders one labeled value in the store overview. */
+function Detail({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <p className="text-sm font-medium">{label}</p>
+      <div className="text-sm text-ink-muted">{value}</div>
+    </div>
+  );
+}
 
 export default async function StoreDashboard({
   params,
@@ -16,26 +31,30 @@ export default async function StoreDashboard({
   const store = stores.find((s) => s.storeId === storeId);
   if (!store) notFound();
 
-  // A store we can't reach is shown as such, not as an error page
-  const info = await fetchShopInfo(getShopifyClient(store)).catch(
-    (error: Error) => {
-      console.error(`Shop info for ${store.storeFqdn} failed:`, error.message);
-      return null;
-    },
-  );
-
   return (
-    <div className="flex flex-col gap-2 p-4">
-      <h1 className="text-title">{info?.name ?? store.storeFqdn}</h1>
-      {info ? (
-        <p className="text-body text-ink-muted">
-          {store.storeFqdn} · {info.planName} plan
-        </p>
-      ) : (
-        <p className="text-body text-ink-muted">
-          Couldn&apos;t reach Shopify for {store.storeFqdn}. If this keeps
-          happening, connect the store again.
-        </p>
+    <div className="flex flex-col gap-4 p-4">
+      <h1 className="text-title">Store</h1>
+      <Card className="max-w-3xl">
+        <CardHeader>
+          <CardTitle>Store information</CardTitle>
+        </CardHeader>
+        <CardContent className="grid gap-4 sm:grid-cols-2">
+          <Detail label="Store domain" value={store.storeFqdn} />
+          <Detail label="Your effective role" value={store.role} />
+        </CardContent>
+      </Card>
+      {store.role === "Admin" && (
+        <Card className="max-w-3xl">
+          <CardHeader>
+            <CardTitle>Remove store</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <RemoveStoreButton
+              storeId={store.storeId}
+              storeFqdn={store.storeFqdn}
+            />
+          </CardContent>
+        </Card>
       )}
     </div>
   );
