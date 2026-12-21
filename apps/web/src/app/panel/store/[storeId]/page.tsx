@@ -33,6 +33,7 @@ export default async function StoreDashboard({
   const store = stores.find((s) => s.storeId === storeId);
   if (!store) notFound();
 
+  // A store we can't reach is shown as such, not as an error page
   const info = await fetchShopInfo(getShopifyClient(store)).catch(
     (error: Error) => {
       console.error(`Shop info for ${store.storeFqdn} failed:`, error.message);
