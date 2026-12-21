@@ -8,10 +8,14 @@ import {
   mockThemesPage,
   stressBurst,
 } from "./scan_test_modes.poc.step";
+import {
+  METAFIELD_OWNER_TYPES,
+  scanMetafieldDefinitionsPage,
+} from "./scan_metafield_definitions.poc.step";
 import { scanThemesPage } from "./scan_themes.poc.step";
 
 /**
- * - real: the store's themes
+ * - real: the store's themes and metafield definitions
  * - mock: `pages` pages of fake themes, to test many steps and resume
  * - stress: `pages` bursts of expensive real queries at once, to get throttled
  * - flaky: `pages` pages of fake themes that fail and recover, to test step retries
@@ -35,6 +39,19 @@ export async function scanStore(
       return scanThemesPage(store, scanId, after);
     });
     console.log(`Scan ${scanId} (${mode}): saved ${themes} themes`);
+
+    // Test modes only exercise the workflow: they stop at themes.
+    if (mode === "real") {
+      let definitions = 0;
+      for (const ownerType of METAFIELD_OWNER_TYPES) {
+        definitions += await paginate((after) =>
+          scanMetafieldDefinitionsPage(store, scanId, ownerType, after),
+        );
+      }
+      console.log(
+        `Scan ${scanId} (${mode}): saved ${definitions} metafield definitions`,
+      );
+    }
   } catch (error) {
     // A step failed for good (retries used up): mark the scan, then let the run fail too.
     await concludeScanRecord(scanId, "failed");

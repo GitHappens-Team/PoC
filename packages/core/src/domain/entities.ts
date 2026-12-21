@@ -1,4 +1,4 @@
-type NodeKind = "installed_app" | "theme";
+type NodeKind = "installed_app" | "theme" | "metafield_definition";
 
 interface BaseNode {
   id: string;
@@ -12,4 +12,8 @@ interface InstalledAppNode extends BaseNode {
 
 interface ThemeNode extends BaseNode {
   node_kind: "theme";
+}
+
+interface MetafieldDefinitionNode extends BaseNode {
+  node_kind: "metafield_definition";
 }
