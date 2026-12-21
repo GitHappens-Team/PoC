@@ -1,8 +1,10 @@
 import { notFound } from "next/navigation";
+import { fetchShopInfo } from "@repo/shopify";
 import { listUserStores } from "@repo/store";
 import { decorateUser } from "@repo/user/model";
 import { db } from "@/lib/db";
 import { requireSonarSession } from "@/lib/session";
+import { getShopifyClient } from "@/lib/shopify";
 import {
   Card,
   CardContent,
@@ -31,15 +33,38 @@ export default async function StoreDashboard({
   const store = stores.find((s) => s.storeId === storeId);
   if (!store) notFound();
 
+  const info = await fetchShopInfo(getShopifyClient(store)).catch(
+    (error: Error) => {
+      console.error(`Shop info for ${store.storeFqdn} failed:`, error.message);
+      return null;
+    },
+  );
+
   return (
     <div className="flex flex-col gap-4 p-4">
       <h1 className="text-title">Store</h1>
-      <Card className="max-w-3xl">
+      <Card className="w-full max-w-md">
         <CardHeader>
-          <CardTitle>Store information</CardTitle>
+          <CardTitle>{info?.name ?? store.storeFqdn}</CardTitle>
         </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-2">
-          <Detail label="Store domain" value={store.storeFqdn} />
+        <CardContent className="grid gap-3">
+          <div>
+            <p className="text-sm font-medium">Address</p>
+            <a
+              className="text-sm text-ink-muted underline"
+              href={`https://${store.storeFqdn}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {store.storeFqdn}
+            </a>
+          </div>
+          <div>
+            <p className="text-sm font-medium">Credentials</p>
+            <p className="text-sm text-ink-muted">
+              {info ? "Connected and verified" : "Could not be verified"}
+            </p>
+          </div>
           <Detail label="Your effective role" value={store.role} />
         </CardContent>
       </Card>
