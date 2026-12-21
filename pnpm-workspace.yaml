@@ -6,3 +6,7 @@ ignoredBuiltDependencies:
   - esbuild
   - sharp
   - unrs-resolver
+
+onlyBuiltDependencies:
+  - '@swc/core'
+  - cbor-extract
