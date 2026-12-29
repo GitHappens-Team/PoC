@@ -1,0 +1,26 @@
+{
+  "name": "@repo/scan",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./page.poc": "./src/page.poc.ts",
+    "./themes.poc": "./src/themes.poc.ts",
+    "./metafield-definitions.poc": "./src/metafield-definitions.poc.ts",
+    "./metafield-owner-types.poc": "./src/metafield-owner-types.poc.ts",
+    "./test-modes.poc": "./src/test-modes.poc.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.5",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "@repo/db": "workspace:*",
+    "@repo/shopify": "workspace:*",
+    "@repo/store": "workspace:*",
+    "workflow": "^5.13.0"
+  }
+}

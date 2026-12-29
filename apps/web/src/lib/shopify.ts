@@ -35,12 +35,13 @@ export function getStoreAccessToken(storeId: string) {
 }
 
 /** A client for a connected store, authenticated with its stored token. Cheap to create. */
-export function getShopifyClient(store: {
+export function getStoreShopifyClient(store: {
   storeId: string;
   storeFqdn: string;
 }): ShopifyClient {
   return createShopifyClient(getShopifyApp(), {
     shop: store.storeFqdn,
-    accessToken: async () => (await getStoreAccessToken(store.storeId)).reveal(),
+    accessToken: async () =>
+      (await getStoreAccessToken(store.storeId)).reveal(),
   });
 }

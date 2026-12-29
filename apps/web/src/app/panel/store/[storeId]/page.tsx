@@ -4,7 +4,7 @@ import { listUserStores } from "@repo/store";
 import { decorateUser } from "@repo/user/model";
 import { db } from "@/lib/db";
 import { requireSonarSession } from "@/lib/session";
-import { getShopifyClient } from "@/lib/shopify";
+import { getStoreShopifyClient } from "@/lib/shopify";
 import {
   Card,
   CardContent,
@@ -34,7 +34,7 @@ export default async function StoreDashboard({
   if (!store) notFound();
 
   // A store we can't reach is shown as such, not as an error page
-  const info = await fetchShopInfo(getShopifyClient(store)).catch(
+  const info = await fetchShopInfo(getStoreShopifyClient(store)).catch(
     (error: Error) => {
       console.error(`Shop info for ${store.storeFqdn} failed:`, error.message);
       return null;

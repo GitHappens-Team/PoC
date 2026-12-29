@@ -64,6 +64,13 @@
       "when": 1797603653772,
       "tag": "0008_store_removal_log",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797879734900,
+      "tag": "0009_scan_tables",
+      "breakpoints": true
     }
   ]
 }

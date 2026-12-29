@@ -5,9 +5,9 @@ import {
   LogSeverity,
   Session,
 } from "@shopify/shopify-api";
-import type { ShopifyApp, ShopifyClient } from "./shopify-client";
+import type { QueryCost, ShopifyApp, ShopifyClient } from "./shopify-client";
 
-export type { ShopifyApp, ShopifyClient } from "./shopify-client";
+export type { QueryCost, ShopifyApp, ShopifyClient } from "./shopify-client";
 export { fetchShopInfo, type ShopInfo } from "./shop";
 
 export interface ShopifyAppConfig {
@@ -87,10 +87,10 @@ export function createShopifyClient(
     throw new Error(`Invalid Shopify shop domain: ${config.shop}`);
   const shop = normalized;
 
-  async function query<T = unknown>(
+  async function queryWithCost<T = unknown>(
     graphqlQuery: string,
     variables?: Record<string, unknown>,
-  ): Promise<T> {
+  ): Promise<{ data: T; cost: QueryCost | null }> {
     const session = new Session({
       id: app.session.getOfflineId(shop),
       shop,
@@ -106,8 +106,16 @@ export function createShopifyClient(
     if (response.data === undefined) {
       throw new Error("Empty response from Shopify");
     }
-    return response.data;
+    const cost = (response.extensions?.cost as QueryCost | undefined) ?? null;
+    return { data: response.data, cost };
   }
 
-  return { shop, query };
+  async function query<T = unknown>(
+    graphqlQuery: string,
+    variables?: Record<string, unknown>,
+  ): Promise<T> {
+    return (await queryWithCost<T>(graphqlQuery, variables)).data;
+  }
+
+  return { shop, query, queryWithCost };
 }

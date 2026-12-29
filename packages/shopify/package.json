@@ -5,7 +5,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./connect-store": "./src/connect-store.ts"
+    "./connect-store": "./src/connect-store.ts",
+    "./paginate.poc": "./src/paginate.poc.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
