@@ -71,6 +71,13 @@
       "when": 1797879734900,
       "tag": "0009_scan_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798619166665,
+      "tag": "0010_happy_jackal",
+      "breakpoints": true
     }
   ]
 }

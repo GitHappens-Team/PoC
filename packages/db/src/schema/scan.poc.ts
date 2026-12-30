@@ -67,3 +67,29 @@ export const scanNode = pg.pgTable(
     }),
   ],
 );
+
+// Directed relationship between nodes found by the same scan.
+// source_node_id depends on target_node_id.
+export const scanEdge = pg.pgTable(
+  "sonar_scan_edge",
+  {
+    scan: pg
+      .uuid()
+      .notNull()
+      .references(() => scan.scan_id, { onDelete: "cascade" }),
+    sourceNodeId: pg.text("source_node_id").notNull(),
+    targetNodeId: pg.text("target_node_id").notNull(),
+  },
+  (table) => [
+    pg.primaryKey({
+      columns: [table.scan, table.sourceNodeId, table.targetNodeId],
+    }),
+    pg.pgPolicy("sonar_scan_edge_select_member", {
+      for: "select",
+      to: authenticatedRole,
+      using: sql`exists (
+        select 1 from public.sonar_scan s where s.scan_id = ${table.scan}
+      )`,
+    }),
+  ],
+);

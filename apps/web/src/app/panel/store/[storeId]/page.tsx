@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import Link from "next/link";
 import { fetchShopInfo } from "@repo/shopify";
 import { listUserStores } from "@repo/store";
 import { decorateUser } from "@repo/user/model";
@@ -12,6 +13,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { RemoveStoreButton } from "./remove-store-button";
+import { Button } from "@/components/ui/button";
 
 /** Renders one labeled value in the store overview. */
 function Detail({ label, value }: { label: string; value: string }) {
@@ -44,6 +46,11 @@ export default async function StoreDashboard({
   return (
     <div className="flex flex-col gap-4 p-4">
       <h1 className="text-title">Store</h1>
+      <Button asChild variant="outline" className="w-fit">
+        <Link href={`/panel/store/${store.storeId}/graph`}>
+          View dependency graph
+        </Link>
+      </Button>
       <Card className="w-full max-w-md">
         <CardHeader>
           <CardTitle>{info?.name ?? store.storeFqdn}</CardTitle>

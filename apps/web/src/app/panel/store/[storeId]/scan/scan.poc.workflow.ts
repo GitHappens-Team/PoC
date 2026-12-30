@@ -11,6 +11,7 @@ import {
 } from "./scan_test_modes.poc.step";
 import { scanMetafieldDefinitionsPage } from "./scan_metafield_definitions.poc.step";
 import { scanThemesPage } from "./scan_themes.poc.step";
+import { saveScanEdgesForRecord } from "./save_scan_edges.poc.step";
 
 /**
  * - real: the store's themes and metafield definitions
@@ -50,6 +51,9 @@ export async function scanStore(
         `Scan ${scanId} (${mode}): saved ${definitions} metafield definitions`,
       );
     }
+
+    const edges = await saveScanEdgesForRecord(scanId);
+    console.log(`Scan ${scanId} (${mode}): saved ${edges} dependencies`);
   } catch (error) {
     // A step failed for good (retries used up): mark the scan, then let the run fail too.
     await concludeScanRecord(scanId, "failed");

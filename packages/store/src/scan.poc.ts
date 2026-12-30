@@ -1,5 +1,5 @@
 import { withRls, type Db } from "@repo/db";
-import { scan, scanNode } from "@repo/db/schema";
+import { scan, scanEdge, scanNode } from "@repo/db/schema";
 import { count, desc, eq } from "@repo/db/pg";
 import type { WithSupabaseUser } from "@repo/user/model";
 
@@ -9,6 +9,11 @@ export interface ScanNodeInput {
   node_id: string;
   kind: string;
   content: unknown;
+}
+
+export interface ScanEdgeInput {
+  sourceNodeId: string;
+  targetNodeId: string;
 }
 
 // Called from workflow steps, which can retry: every write here is safe to repeat.
@@ -36,6 +41,24 @@ export async function saveScanNodes(
   await db
     .insert(scanNode)
     .values(nodes.map((node) => ({ ...node, scan: scanId })))
+    .onConflictDoNothing();
+}
+
+export async function saveScanEdges(
+  db: Db,
+  scanId: string,
+  edges: ScanEdgeInput[],
+) {
+  if (edges.length === 0) return;
+  await db
+    .insert(scanEdge)
+    .values(
+      edges.map((edge) => ({
+        scan: scanId,
+        sourceNodeId: edge.sourceNodeId,
+        targetNodeId: edge.targetNodeId,
+      })),
+    )
     .onConflictDoNothing();
 }
 
