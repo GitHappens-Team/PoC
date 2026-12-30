@@ -1,19 +1,27 @@
-"use client"
+"use client";
 
-import * as React from "react"
+import * as React from "react";
 
-import { NavMain } from "@/components/nav-main"
-import { NavProjects } from "@/components/nav-projects"
-import { NavUser } from "@/components/nav-user"
-import { StoreSwitcher, type SwitcherStore } from "@/components/store-switcher"
+import { NavMain } from "@/components/nav-main";
+import { NavProjects } from "@/components/nav-projects";
+import { NavUser } from "@/components/nav-user";
+import { StoreSwitcher, type SwitcherStore } from "@/components/store-switcher";
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
   SidebarHeader,
   SidebarRail,
-} from "@/components/ui/sidebar"
-import { IconTerminal2, IconRobot, IconBook, IconSettings, IconFrame, IconChartPie, IconMap } from "@tabler/icons-react"
+} from "@/components/ui/sidebar";
+import {
+  IconTerminal2,
+  IconRobot,
+  IconBook,
+  IconSettings,
+  IconFrame,
+  IconChartPie,
+  IconMap,
+} from "@tabler/icons-react";
 
 // This is sample data.
 const data = {
@@ -24,83 +32,22 @@ const data = {
   },
   navMain: [
     {
-      title: "Playground",
+      title: "PoC",
       url: "#",
-      icon: (
-        <IconTerminal2
-        />
-      ),
+      icon: <IconTerminal2 />,
       isActive: true,
       items: [
         {
-          title: "History",
-          url: "#",
-        },
-        {
-          title: "Starred",
-          url: "#",
-        },
-        {
-          title: "Settings",
-          url: "#",
+          title: "Scan",
+          url: (storeId: string) => `${storeId}/scan`,
         },
       ],
     },
-    {
-      title: "Models",
-      url: "#",
-      icon: (
-        <IconRobot
-        />
-      ),
-      items: [
-        {
-          title: "Genesis",
-          url: "#",
-        },
-        {
-          title: "Explorer",
-          url: "#",
-        },
-        {
-          title: "Quantum",
-          url: "#",
-        },
-      ],
-    },
-    {
-      title: "Documentation",
-      url: "#",
-      icon: (
-        <IconBook
-        />
-      ),
-      items: [
-        {
-          title: "Introduction",
-          url: "#",
-        },
-        {
-          title: "Get Started",
-          url: "#",
-        },
-        {
-          title: "Tutorials",
-          url: "#",
-        },
-        {
-          title: "Changelog",
-          url: "#",
-        },
-      ],
-    },
+
     {
       title: "Settings",
       url: "#",
-      icon: (
-        <IconSettings
-        />
-      ),
+      icon: <IconSettings />,
       items: [
         {
           title: "General",
@@ -121,41 +68,16 @@ const data = {
       ],
     },
   ],
-  projects: [
-    {
-      name: "Design Engineering",
-      url: "#",
-      icon: (
-        <IconFrame
-        />
-      ),
-    },
-    {
-      name: "Sales & Marketing",
-      url: "#",
-      icon: (
-        <IconChartPie
-        />
-      ),
-    },
-    {
-      name: "Travel",
-      url: "#",
-      icon: (
-        <IconMap
-        />
-      ),
-    },
-  ],
-}
+  projects: [],
+};
 
 export function AppSidebar({
   stores,
   currentStoreId,
   ...props
 }: React.ComponentProps<typeof Sidebar> & {
-  stores: SwitcherStore[]
-  currentStoreId: string
+  stores: SwitcherStore[];
+  currentStoreId: string;
 }) {
   return (
     <Sidebar collapsible="icon" {...props}>
@@ -163,7 +85,7 @@ export function AppSidebar({
         <StoreSwitcher stores={stores} currentStoreId={currentStoreId} />
       </SidebarHeader>
       <SidebarContent>
-        <NavMain items={data.navMain} />
+        <NavMain storeId={currentStoreId} items={data.navMain} />
         <NavProjects projects={data.projects} />
       </SidebarContent>
       <SidebarFooter>
@@ -171,5 +93,5 @@ export function AppSidebar({
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>
-  )
+  );
 }
