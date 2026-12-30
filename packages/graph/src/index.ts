@@ -8,4 +8,11 @@ export {
   type ShopifyGraphNodeOptions,
   type ShopifyGraphResource,
 } from "./shopify";
-export type { GraphNode, GraphRepository, ResolvedNode } from "./types";
+export type {
+  GraphConfidence,
+  GraphEdge,
+  GraphEvidence,
+  GraphNode,
+  GraphRepository,
+  ResolvedNode,
+} from "./types";

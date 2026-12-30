@@ -20,6 +20,10 @@ export type DependencyGraphNode = {
 export type DependencyGraphEdge = {
   sourceId: string;
   targetId: string;
+  kind?: "contains" | "references";
+  confidence?: "accertato" | "probabile" | "ipotizzato";
+  reason?: string;
+  evidence?: unknown[];
 };
 
 export function DependencyGraph({

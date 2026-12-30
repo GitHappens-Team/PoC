@@ -69,6 +69,10 @@ export function createGraphSchema(repository: GraphRepository): GraphQLSchema {
     fields: {
       sourceId: { type: new GraphQLNonNull(GraphQLString) },
       targetId: { type: new GraphQLNonNull(GraphQLString) },
+      kind: { type: GraphQLString },
+      confidence: { type: GraphQLString },
+      reason: { type: GraphQLString },
+      evidence: { type: JSONScalar },
     },
   });
 
